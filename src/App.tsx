@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Navbar } from './components/Navbar';
+import { Navbar, type SchoolTheme } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ProgramsSection } from './components/ProgramsSection';
 import { TeachersAndFacilities } from './components/TeachersAndFacilities';
@@ -9,6 +9,15 @@ import { SchoolLogo } from './components/SchoolLogo';
 export const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState('hero');
   const [selectedGrade, setSelectedGrade] = useState('1–4-sinflar');
+  const [theme, setTheme] = useState<SchoolTheme>(() => {
+    const saved = localStorage.getItem('mashrab_theme') as SchoolTheme | null;
+    return saved || 'navy';
+  });
+
+  const handleChangeTheme = (next: SchoolTheme) => {
+    setTheme(next);
+    localStorage.setItem('mashrab_theme', next);
+  };
 
   useEffect(() => {
     const ids = ['hero', 'programs', 'teachers', 'tuition', 'contact'];
@@ -32,8 +41,13 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
-      <Navbar onNavigate={handleNavigate} activeSection={activeSection} />
+    <div data-theme={theme} className="min-h-screen flex flex-col theme-page">
+      <Navbar
+        onNavigate={handleNavigate}
+        activeSection={activeSection}
+        theme={theme}
+        onChangeTheme={handleChangeTheme}
+      />
 
       <main className="flex-1">
         <Hero
@@ -57,7 +71,7 @@ export const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="bg-[#0B132B] text-slate-300 py-12 border-t border-white/10">
+      <footer className="navy-gradient text-slate-300 py-12 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <SchoolLogo className="w-10 h-10 rounded-xl border border-amber-400/30" />
