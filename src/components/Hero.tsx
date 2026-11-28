@@ -58,7 +58,7 @@ export const Hero: React.FC<HeroProps> = ({ onApply, onExplore, lang }) => {
                 className="sm:hidden px-6 py-3.5 rounded-xl bg-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2"
               >
                 <PhoneCall className="w-4 h-4" />
-                <span>Qo'ng'iroq qilish</span>
+                <span>{h.callBtn}</span>
               </a>
             </div>
 
@@ -114,8 +114,8 @@ export const Hero: React.FC<HeroProps> = ({ onApply, onExplore, lang }) => {
                   <Award className="w-6 h-6" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold uppercase text-amber-600">Iqtidorli o'quvchilar uchun</div>
-                  <div className="text-sm font-extrabold">100% gacha Grant imkoniyati!</div>
+                  <div className="text-xs font-bold uppercase text-amber-600">{h.grantBadgeTitle}</div>
+                  <div className="text-sm font-extrabold">{h.grantBadgeDesc}</div>
                 </div>
               </div>
             </div>

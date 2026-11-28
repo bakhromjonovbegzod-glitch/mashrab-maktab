@@ -157,13 +157,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               title="Sayt rangini o'zgartirish"
             >
               <Palette className="w-4 h-4 text-amber-500" />
-              <span className="hidden md:inline">Rang</span>
+              <span className="hidden md:inline">{t.colorBtn}</span>
             </button>
 
             {paletteOpen && (
               <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-white border border-slate-200 shadow-xl p-2 z-50 text-slate-800">
                 <div className="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Mavzu rangini tanlang
+                  {t.colorMenuTitle}
                 </div>
                 {THEMES.map((item) => (
                   <button

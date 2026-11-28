@@ -8,13 +8,13 @@ import { NewsAndFaq } from './components/NewsAndFaq';
 import { TuitionAndContact, type ApplicationRecord } from './components/TuitionAndContact';
 import { AdminModal } from './components/AdminModal';
 import { SchoolLogo } from './components/SchoolLogo';
-import { INITIAL_NEWS, type NewsItem } from './data/schoolData';
+import { type NewsItem } from './data/schoolData';
 import { type Lang, TRANSLATIONS } from './data/translations';
 import { Lock } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState('hero');
-  const [selectedGrade, setSelectedGrade] = useState('1–4-sinflar');
+  const [selectedGrade, setSelectedGrade] = useState('1–4');
   const [adminOpen, setAdminOpen] = useState(false);
 
   const [theme, setTheme] = useState<SchoolTheme>(() => {
@@ -34,12 +34,12 @@ export const App: React.FC = () => {
     }
   });
 
-  const [newsItems, setNewsItems] = useState<NewsItem[]>(() => {
+  const [customNews, setCustomNews] = useState<NewsItem[]>(() => {
     try {
-      const saved = localStorage.getItem('mashrab_news');
-      return saved ? JSON.parse(saved) : INITIAL_NEWS;
+      const saved = localStorage.getItem('mashrab_custom_news');
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return INITIAL_NEWS;
+      return [];
     }
   });
 
@@ -60,9 +60,9 @@ export const App: React.FC = () => {
   };
 
   const handleAddNews = (item: NewsItem) => {
-    const updated = [item, ...newsItems];
-    setNewsItems(updated);
-    localStorage.setItem('mashrab_news', JSON.stringify(updated));
+    const updated = [item, ...customNews];
+    setCustomNews(updated);
+    localStorage.setItem('mashrab_custom_news', JSON.stringify(updated));
   };
 
   useEffect(() => {
@@ -86,7 +86,7 @@ export const App: React.FC = () => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const tFooter = TRANSLATIONS[lang].footer;
+  const t = TRANSLATIONS[lang];
 
   return (
     <div data-theme={theme} className="min-h-screen flex flex-col theme-page">
@@ -109,52 +109,53 @@ export const App: React.FC = () => {
         <AboutAndAchievements lang={lang} />
 
         <ProgramsSection
+          lang={lang}
           onSelectGrade={(grade) => {
             setSelectedGrade(grade);
             handleNavigate('contact');
           }}
         />
 
-        <TeachersAndFacilities />
+        <TeachersAndFacilities lang={lang} />
 
-        <NewsAndFaq newsItems={newsItems} lang={lang} />
+        <NewsAndFaq customNews={customNews} lang={lang} />
 
         <TuitionAndContact
+          lang={lang}
           selectedGrade={selectedGrade}
           onSelectGrade={setSelectedGrade}
           onAddApplication={handleAddApplication}
         />
       </main>
 
-      {/* Footer */}
       <footer className="navy-gradient text-slate-300 py-12 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <SchoolLogo className="w-10 h-10 rounded-xl border border-amber-400/30" />
             <div>
               <div className="text-sm font-extrabold text-white uppercase">Boborahim Mashrab</div>
-              <div className="text-[11px] text-amber-400 font-semibold">{TRANSLATIONS[lang].brandSub}</div>
+              <div className="text-[11px] text-amber-400 font-semibold">{t.brandSub}</div>
             </div>
           </div>
 
           <div className="flex flex-wrap justify-center gap-5 text-xs font-semibold">
-            <button type="button" onClick={() => handleNavigate('hero')} className="hover:text-white">Bosh sahifa</button>
-            <button type="button" onClick={() => handleNavigate('about')} className="hover:text-white">Maktab haqida</button>
-            <button type="button" onClick={() => handleNavigate('programs')} className="hover:text-white">Dasturlar</button>
-            <button type="button" onClick={() => handleNavigate('tuition')} className="hover:text-white">To'lov va Grant</button>
-            <button type="button" onClick={() => handleNavigate('contact')} className="hover:text-white">Qabul</button>
+            <button type="button" onClick={() => handleNavigate('hero')} className="hover:text-white">{t.nav.home}</button>
+            <button type="button" onClick={() => handleNavigate('about')} className="hover:text-white">{t.nav.about}</button>
+            <button type="button" onClick={() => handleNavigate('programs')} className="hover:text-white">{t.nav.programs}</button>
+            <button type="button" onClick={() => handleNavigate('tuition')} className="hover:text-white">{t.nav.tuition}</button>
+            <button type="button" onClick={() => handleNavigate('contact')} className="hover:text-white">{t.nav.contact}</button>
             <button
               type="button"
               onClick={() => setAdminOpen(true)}
               className="inline-flex items-center gap-1 text-amber-400 hover:text-amber-300"
             >
               <Lock className="w-3.5 h-3.5" />
-              <span>{tFooter.adminBtn}</span>
+              <span>{t.footer.adminBtn}</span>
             </button>
           </div>
 
           <div className="text-xs text-slate-400 text-center md:text-right">
-            {tFooter.rights}
+            {t.footer.rights}
           </div>
         </div>
       </footer>
@@ -163,7 +164,7 @@ export const App: React.FC = () => {
         open={adminOpen}
         onClose={() => setAdminOpen(false)}
         applications={applications}
-        newsItems={newsItems}
+        newsItems={customNews}
         onAddNews={handleAddNews}
       />
     </div>

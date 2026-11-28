@@ -1,5 +1,5 @@
 import React from 'react';
-import { WHY_US, ACHIEVEMENTS_DATA } from '../data/schoolData';
+import { getLocalizedData } from '../data/localizedData';
 import { type Lang, TRANSLATIONS } from '../data/translations';
 import { CheckCircle2, Trophy, Sparkles } from 'lucide-react';
 
@@ -10,6 +10,7 @@ interface AboutAndAchievementsProps {
 export const AboutAndAchievements: React.FC<AboutAndAchievementsProps> = ({ lang }) => {
   const tAbout = TRANSLATIONS[lang].about;
   const tAch = TRANSLATIONS[lang].achievements;
+  const data = getLocalizedData(lang);
 
   return (
     <>
@@ -27,7 +28,7 @@ export const AboutAndAchievements: React.FC<AboutAndAchievementsProps> = ({ lang
 
           <h3 className="text-lg font-extrabold text-[#0B132B] mb-6">{tAbout.whyTitle}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {WHY_US.map((item, idx) => (
+            {data.whyUs.map((item, idx) => (
               <div key={idx} className="school-card rounded-2xl p-6 flex flex-col justify-between">
                 <div>
                   <span className="inline-block px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-3">
@@ -38,7 +39,7 @@ export const AboutAndAchievements: React.FC<AboutAndAchievementsProps> = ({ lang
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs font-bold text-emerald-700">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>Kafolatlangan standart</span>
+                  <span>{tAbout.standardTag}</span>
                 </div>
               </div>
             ))}
@@ -59,7 +60,7 @@ export const AboutAndAchievements: React.FC<AboutAndAchievementsProps> = ({ lang
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {ACHIEVEMENTS_DATA.map((item, idx) => (
+            {data.achievements.map((item, idx) => (
               <div
                 key={idx}
                 className="rounded-2xl bg-white/10 border border-white/15 p-6 backdrop-blur-sm hover:bg-white/15 transition-colors"

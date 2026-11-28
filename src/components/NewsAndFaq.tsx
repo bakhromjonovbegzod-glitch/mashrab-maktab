@@ -1,21 +1,23 @@
 import React, { useState } from 'react';
-import { type NewsItem, FAQ_ITEMS } from '../data/schoolData';
+import { type NewsItem } from '../data/schoolData';
+import { getLocalizedData } from '../data/localizedData';
 import { type Lang, TRANSLATIONS } from '../data/translations';
 import { Calendar, ChevronDown, HelpCircle, Newspaper } from 'lucide-react';
 
 interface NewsAndFaqProps {
-  newsItems: NewsItem[];
+  customNews: NewsItem[];
   lang: Lang;
 }
 
-export const NewsAndFaq: React.FC<NewsAndFaqProps> = ({ newsItems, lang }) => {
+export const NewsAndFaq: React.FC<NewsAndFaqProps> = ({ customNews, lang }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const tNews = TRANSLATIONS[lang].news;
   const tFaq = TRANSLATIONS[lang].faq;
+  const localized = getLocalizedData(lang);
+  const allNews = [...customNews, ...localized.news];
 
   return (
     <>
-      {/* Yangiliklar va Tadbirlar */}
       <section id="news" className="py-20 bg-[#F8FAFC] border-t border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12">
@@ -27,15 +29,10 @@ export const NewsAndFaq: React.FC<NewsAndFaqProps> = ({ newsItems, lang }) => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {newsItems.map((item) => (
+            {allNews.slice(0, 6).map((item) => (
               <article key={item.id} className="school-card rounded-2xl overflow-hidden flex flex-col">
                 <div className="h-48 overflow-hidden bg-slate-100">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover"
-                  />
+                  <img src={item.image} alt={item.title} loading="lazy" className="w-full h-full object-cover" />
                 </div>
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
@@ -58,7 +55,6 @@ export const NewsAndFaq: React.FC<NewsAndFaqProps> = ({ newsItems, lang }) => {
         </div>
       </section>
 
-      {/* FAQ — Ko'p beriladigan savollar */}
       <section id="faq" className="py-20 bg-white border-t border-slate-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
@@ -70,24 +66,17 @@ export const NewsAndFaq: React.FC<NewsAndFaqProps> = ({ newsItems, lang }) => {
           </div>
 
           <div className="space-y-3">
-            {FAQ_ITEMS.map((item, idx) => {
+            {localized.faq.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden"
-                >
+                <div key={idx} className="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden">
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-extrabold text-sm sm:text-base text-[#0B132B]"
                   >
                     <span>{item.q}</span>
-                    <ChevronDown
-                      className={`w-5 h-5 text-amber-600 shrink-0 transition-transform ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                    />
+                    <ChevronDown className={`w-5 h-5 text-amber-600 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
                   {isOpen && (
                     <div className="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-200/70 pt-3">
