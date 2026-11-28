@@ -82,6 +82,68 @@ export const PROGRAM_STAGES: ProgramStage[] = [
   },
 ];
 
+export const WHY_US = [
+  {
+    title: 'Xalqaro olimpiada va IELTS/SAT tayyorlovi',
+    desc: '10–11-sinflarda qo\'shimcha repetitorsiz IELTS 7.0+ va SAT 1400+ natijaga tizimli tayyorlaymiz.',
+    tag: 'Natija',
+  },
+  {
+    title: 'Zamonaviy IT va Robototexnika',
+    desc: '1-sinfdan boshlab mantiq, Python dasturlash, sun\'iy intellekt va robototexnika amaliyoti.',
+    tag: 'IT Ta\'lim',
+  },
+  {
+    title: 'Sinfda ko\'pi bilan 18 nafar o\'quvchi',
+    desc: 'Har bir bolaga ustoz tomonidan alohida e\'tibor va kunlik o\'zlashtirish nazorati.',
+    tag: 'Individual',
+  },
+  {
+    title: '3 mahal halol va issiq ovqat',
+    desc: 'Maktab oshxonasida bolalar salomatligi uchun diyetolog nazoratida tayyorlanadigan menyu.',
+    tag: 'Sog\'lom muhit',
+  },
+  {
+    title: '24/7 Xavfsizlik va Face-ID nazorat',
+    desc: 'Maktabga kirish-chiqish ota-onaga SMS/Telegram orqali xabar beriladi, barcha hudud kameralangan.',
+    tag: 'Xavfsizlik',
+  },
+  {
+    title: 'Laboratoriya va amaliy darslar',
+    desc: 'Fizika, kimyo va biologiya fanlari zamonaviy jihozlangan laboratoriyalarda o\'tiladi.',
+    tag: 'Amaliyot',
+  },
+];
+
+export interface AchievementItem {
+  value: string;
+  label: string;
+  detail: string;
+}
+
+export const ACHIEVEMENTS_DATA: AchievementItem[] = [
+  {
+    value: '45+',
+    label: 'Olimpiada medallari',
+    detail: 'Respublika va xalqaro fan olimpiadalarida qo\'lga kiritilgan oltin va kumush medallar',
+  },
+  {
+    value: '92%',
+    label: 'OTM ga kirish ko\'rsatkichi',
+    detail: 'Bitiruvchilarimizning mahalliy va xorijiy nufuzli universitetlarga grant asosida qabul qilinishi',
+  },
+  {
+    value: '7.5',
+    label: 'O\'rtacha IELTS natija',
+    detail: 'Yuqori sinf bitiruvchilarining ko\'pchiligi 7.0 – 8.5 balli xalqaro sertifikat oladi',
+  },
+  {
+    value: '18 ta',
+    label: 'Sinfdagi maksimal sig\'im',
+    detail: 'Har bir o\'quvchi bilan sifatli va individual ishlash uchun qat\'iy belgilangan limit',
+  },
+];
+
 export interface Teacher {
   name: string;
   role: string;
@@ -149,6 +211,65 @@ export const FACILITIES = [
     category: 'Sport',
     desc: 'Futbol, basketbol, shaxmat va gimnastika uchun xavfsiz maydonlar.',
     image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=900&q=80',
+  },
+];
+
+export interface NewsItem {
+  id: string;
+  date: string;
+  category: string;
+  title: string;
+  summary: string;
+  image: string;
+}
+
+export const INITIAL_NEWS: NewsItem[] = [
+  {
+    id: 'n1',
+    date: '2026-yil, Noyabr',
+    category: 'Olimpiada',
+    title: 'O\'quvchilarimiz Matematika olimpiadasida 3 ta oltin medal qo\'lga kiritdi',
+    summary: 'Viloyat va respublika bosqichida 8–10-sinf o\'quvchilarimiz yuqori natija ko\'rsatib, final yo\'llanmasini oldi.',
+    image: 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    id: 'n2',
+    date: '2026-yil, Oktabr',
+    category: 'IT & Innovatsiya',
+    title: 'Maktabimizda yangi IT va Robototexnika laboratoriyasi ishga tushdi',
+    summary: 'Endilikda o\'quvchilar darsdan tashqari vaqtda ham o\'z startap va robot loyihalarini yaratishlari mumkin.',
+    image: 'https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    id: 'n3',
+    date: '2026-yil, Sentabr',
+    category: 'Qabul',
+    title: 'Iqtidorli o\'quvchilar uchun 100% gacha Grant imtihoniga ro\'yxatdan o\'tish boshlandi',
+    summary: 'Matematika va Ingliz tilidan yuqori ball to\'plagan o\'quvchilar bepul ta\'lim olish imkoniyatiga ega.',
+    image: 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=900&q=80',
+  },
+];
+
+export const FAQ_ITEMS = [
+  {
+    q: 'Qabul qaysi sinflarga va qanday tartibda amalga oshiriladi?',
+    a: 'Qabul 1-sinfdan 11-sinfgacha davom etadi. Boshlang\'ich sinflar uchun psixologik suhbat, yuqori sinflar uchun esa Matematika va Ingliz tilidan qisqa kirish testi o\'tkaziladi.',
+  },
+  {
+    q: 'O\'qish to\'lovi ichiga nimalar kiradi?',
+    a: 'Oylik to\'lov ichiga barcha asosiy va chuqurlashtirilgan darslar, 3 mahal issiq halol ovqat, IT/sport to\'garaklari hamda 10–11-sinflar uchun IELTS/SAT tayyorlovi to\'liq kiritilgan.',
+  },
+  {
+    q: 'Bir oiladan 2 ta farzand o\'qisa chegirma bormi?',
+    a: 'Ha! Bir oiladan 2-farzand uchun 15%, 3-farzand uchun 25% doimiy chegirma taqdim etiladi. Shuningdek, Grant imtihoni orqali 100% gacha chegirma yutish mumkin.',
+  },
+  {
+    q: 'Maktab avtobusi (transport) xizmati mavjudmi?',
+    a: 'Ha, shaharning barcha asosiy yo\'nalishlari bo\'ylab xavfsiz va kuzatuvchili maktab transporti xizmati yo\'lga qo\'yilgan.',
+  },
+  {
+    q: 'Darslar soat nechadan nechagacha davom etadi?',
+    a: 'Darslar 08:30 da boshlanadi va sinfga qarab 16:30 – 17:30 gacha davom etadi. O\'quvchilar uy vazifalarini maktabning o\'zida ustoz bilan bajarib ketishadi.',
   },
 ];
 

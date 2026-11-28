@@ -1,17 +1,46 @@
 import React, { useState, useEffect } from 'react';
 import { Navbar, type SchoolTheme } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { AboutAndAchievements } from './components/AboutAndAchievements';
 import { ProgramsSection } from './components/ProgramsSection';
 import { TeachersAndFacilities } from './components/TeachersAndFacilities';
-import { TuitionAndContact } from './components/TuitionAndContact';
+import { NewsAndFaq } from './components/NewsAndFaq';
+import { TuitionAndContact, type ApplicationRecord } from './components/TuitionAndContact';
+import { AdminModal } from './components/AdminModal';
 import { SchoolLogo } from './components/SchoolLogo';
+import { INITIAL_NEWS, type NewsItem } from './data/schoolData';
+import { type Lang, TRANSLATIONS } from './data/translations';
+import { Lock } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState('hero');
   const [selectedGrade, setSelectedGrade] = useState('1–4-sinflar');
+  const [adminOpen, setAdminOpen] = useState(false);
+
   const [theme, setTheme] = useState<SchoolTheme>(() => {
-    const saved = localStorage.getItem('mashrab_theme') as SchoolTheme | null;
-    return saved || 'navy';
+    return (localStorage.getItem('mashrab_theme') as SchoolTheme) || 'navy';
+  });
+
+  const [lang, setLang] = useState<Lang>(() => {
+    return (localStorage.getItem('mashrab_lang') as Lang) || 'uz';
+  });
+
+  const [applications, setApplications] = useState<ApplicationRecord[]>(() => {
+    try {
+      const saved = localStorage.getItem('mashrab_apps');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [newsItems, setNewsItems] = useState<NewsItem[]>(() => {
+    try {
+      const saved = localStorage.getItem('mashrab_news');
+      return saved ? JSON.parse(saved) : INITIAL_NEWS;
+    } catch {
+      return INITIAL_NEWS;
+    }
   });
 
   const handleChangeTheme = (next: SchoolTheme) => {
@@ -19,8 +48,25 @@ export const App: React.FC = () => {
     localStorage.setItem('mashrab_theme', next);
   };
 
+  const handleChangeLang = (next: Lang) => {
+    setLang(next);
+    localStorage.setItem('mashrab_lang', next);
+  };
+
+  const handleAddApplication = (app: ApplicationRecord) => {
+    const updated = [app, ...applications];
+    setApplications(updated);
+    localStorage.setItem('mashrab_apps', JSON.stringify(updated));
+  };
+
+  const handleAddNews = (item: NewsItem) => {
+    const updated = [item, ...newsItems];
+    setNewsItems(updated);
+    localStorage.setItem('mashrab_news', JSON.stringify(updated));
+  };
+
   useEffect(() => {
-    const ids = ['hero', 'programs', 'teachers', 'tuition', 'contact'];
+    const ids = ['hero', 'about', 'programs', 'achievements', 'teachers', 'tuition', 'contact'];
     const onScroll = () => {
       const y = window.scrollY + 200;
       for (const id of ids) {
@@ -40,6 +86,8 @@ export const App: React.FC = () => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const tFooter = TRANSLATIONS[lang].footer;
+
   return (
     <div data-theme={theme} className="min-h-screen flex flex-col theme-page">
       <Navbar
@@ -47,13 +95,18 @@ export const App: React.FC = () => {
         activeSection={activeSection}
         theme={theme}
         onChangeTheme={handleChangeTheme}
+        lang={lang}
+        onChangeLang={handleChangeLang}
       />
 
       <main className="flex-1">
         <Hero
           onApply={() => handleNavigate('contact')}
-          onExplore={() => handleNavigate('programs')}
+          onExplore={() => handleNavigate('about')}
+          lang={lang}
         />
+
+        <AboutAndAchievements lang={lang} />
 
         <ProgramsSection
           onSelectGrade={(grade) => {
@@ -64,9 +117,12 @@ export const App: React.FC = () => {
 
         <TeachersAndFacilities />
 
+        <NewsAndFaq newsItems={newsItems} lang={lang} />
+
         <TuitionAndContact
           selectedGrade={selectedGrade}
           onSelectGrade={setSelectedGrade}
+          onAddApplication={handleAddApplication}
         />
       </main>
 
@@ -77,23 +133,39 @@ export const App: React.FC = () => {
             <SchoolLogo className="w-10 h-10 rounded-xl border border-amber-400/30" />
             <div>
               <div className="text-sm font-extrabold text-white uppercase">Boborahim Mashrab</div>
-              <div className="text-[11px] text-amber-400 font-semibold">1–11 Xususiy Maktabi</div>
+              <div className="text-[11px] text-amber-400 font-semibold">{TRANSLATIONS[lang].brandSub}</div>
             </div>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-6 text-xs font-semibold">
+          <div className="flex flex-wrap justify-center gap-5 text-xs font-semibold">
             <button type="button" onClick={() => handleNavigate('hero')} className="hover:text-white">Bosh sahifa</button>
+            <button type="button" onClick={() => handleNavigate('about')} className="hover:text-white">Maktab haqida</button>
             <button type="button" onClick={() => handleNavigate('programs')} className="hover:text-white">Dasturlar</button>
-            <button type="button" onClick={() => handleNavigate('teachers')} className="hover:text-white">Ustozlar</button>
             <button type="button" onClick={() => handleNavigate('tuition')} className="hover:text-white">To'lov va Grant</button>
             <button type="button" onClick={() => handleNavigate('contact')} className="hover:text-white">Qabul</button>
+            <button
+              type="button"
+              onClick={() => setAdminOpen(true)}
+              className="inline-flex items-center gap-1 text-amber-400 hover:text-amber-300"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>{tFooter.adminBtn}</span>
+            </button>
           </div>
 
-          <div className="text-xs text-slate-400">
-            © 2026 Boborahim Mashrab 1–11 Xususiy Maktabi. Barcha huquqlar himoyalangan.
+          <div className="text-xs text-slate-400 text-center md:text-right">
+            {tFooter.rights}
           </div>
         </div>
       </footer>
+
+      <AdminModal
+        open={adminOpen}
+        onClose={() => setAdminOpen(false)}
+        applications={applications}
+        newsItems={newsItems}
+        onAddNews={handleAddNews}
+      />
     </div>
   );
 };

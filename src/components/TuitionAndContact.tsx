@@ -3,19 +3,30 @@ import { TUITION_PLANS } from '../data/schoolData';
 import { Check, Award, Phone, MapPin, Clock, Send, CheckCircle2, MessageCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
+export interface ApplicationRecord {
+  id: string;
+  parentName: string;
+  phone: string;
+  grade: string;
+  note: string;
+  createdAt: string;
+}
+
 interface TuitionAndContactProps {
   selectedGrade: string;
   onSelectGrade: (grade: string) => void;
+  onAddApplication: (app: ApplicationRecord) => void;
 }
 
 export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
   selectedGrade,
   onSelectGrade,
+  onAddApplication,
 }) => {
   const [form, setForm] = useState({
     parentName: '',
     phone: '',
-    grade: selectedGrade || '1-sinf',
+    grade: selectedGrade || '1–4-sinflar',
     note: '',
   });
   const [submitted, setSubmitted] = useState(false);
@@ -28,6 +39,14 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    onAddApplication({
+      id: Date.now().toString(),
+      parentName: form.parentName,
+      phone: form.phone,
+      grade: form.grade,
+      note: form.note,
+      createdAt: new Date().toLocaleString('uz-UZ'),
+    });
     setSubmitted(true);
     confetti({
       particleCount: 80,
@@ -127,7 +146,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
             <button
               type="button"
               onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-              className="shrink-0 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold uppercase tracking-wider transition-colors"
+              className="shrink-0 px-6 py-3 rounded-xl theme-accent-btn text-white text-xs font-bold uppercase tracking-wider"
             >
               Grant imtihoniga yozilish
             </button>
@@ -135,14 +154,14 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
         </div>
       </section>
 
-      {/* Aloqa va Onlayn Qabul */}
+      {/* Aloqa, Xarita va Onlayn Qabul */}
       <section id="contact" className="py-20 bg-white border-t border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            {/* Chap ma'lumotlar */}
-            <div className="lg:col-span-5 space-y-6">
+            {/* Chap ma'lumotlar + Google Maps */}
+            <div className="lg:col-span-5 space-y-5">
               <span className="inline-block px-3.5 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wider">
-                Qabul bo'limi
+                Qabul bo'limi va Manzil
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B132B]">
                 Maktabga ekskursiya va suhbatga yoziling
@@ -151,14 +170,17 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                 Ariza qoldiring — qabul bo'limi mutaxassisimiz siz bilan bog'lanib, maktab bilan jonli tanishish va sinov suhbati vaqtini belgilab beradi.
               </p>
 
-              <div className="space-y-4 pt-2">
-                <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div className="space-y-3 pt-1">
+                <a
+                  href="tel:+998901234567"
+                  className="flex items-center gap-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-400 transition-colors"
+                >
                   <Phone className="w-5 h-5 text-blue-700 shrink-0" />
                   <div>
-                    <div className="text-xs text-slate-500 font-semibold">Qabul telefoni</div>
+                    <div className="text-xs text-slate-500 font-semibold">Bir bosishda qo'ng'iroq</div>
                     <div className="text-base font-extrabold text-[#0B132B]">+998 90 123 45 67</div>
                   </div>
-                </div>
+                </a>
 
                 <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
                   <Clock className="w-5 h-5 text-amber-600 shrink-0" />
@@ -177,7 +199,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-3 pt-2">
+              <div className="flex flex-wrap gap-3">
                 <a
                   href="https://t.me"
                   target="_blank"
@@ -187,6 +209,23 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                   <MessageCircle className="w-4 h-4" />
                   <span>Telegram orqali yozish</span>
                 </a>
+                <a
+                  href="tel:+998901234567"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider transition-colors"
+                >
+                  <Phone className="w-4 h-4" />
+                  <span>Qo'ng'iroq qilish</span>
+                </a>
+              </div>
+
+              {/* Google Maps */}
+              <div className="rounded-2xl overflow-hidden border border-slate-200 h-48 bg-slate-100">
+                <iframe
+                  title="Maktab xaritasi"
+                  src="https://maps.google.com/maps?q=Namangan%20Boborahim%20Mashrab&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                />
               </div>
             </div>
 
@@ -214,7 +253,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                   <form onSubmit={handleSubmit} className="space-y-5">
                     <div>
                       <h3 className="text-xl font-extrabold text-[#0B132B]">Onlayn qabul arizasi</h3>
-                      <p className="text-xs text-slate-500 mt-1">Barcha maydonlarni to'ldiring — bu atigi 1 daqiqa vaqt oladi.</p>
+                      <p className="text-xs text-slate-500 mt-1">Barcha maydonlarni to'ldiring — ariza darhol qabul bo'limiga tushadi.</p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -269,7 +308,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
 
                     <button
                       type="submit"
-                      className="w-full py-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-colors"
+                      className="w-full py-4 rounded-xl theme-accent-btn text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md"
                     >
                       <Send className="w-4 h-4" />
                       <span>Ariza yuborish</span>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, PhoneCall, Palette, Check } from 'lucide-react';
+import { Menu, X, PhoneCall, Palette, Check, Globe } from 'lucide-react';
 import { SchoolLogo } from './SchoolLogo';
+import { type Lang, TRANSLATIONS } from '../data/translations';
 
 export type SchoolTheme = 'navy' | 'emerald' | 'royal' | 'dark';
 
@@ -9,6 +10,8 @@ interface NavbarProps {
   activeSection: string;
   theme: SchoolTheme;
   onChangeTheme: (theme: SchoolTheme) => void;
+  lang: Lang;
+  onChangeLang: (lang: Lang) => void;
 }
 
 const THEMES: { id: SchoolTheme; label: string; color: string }[] = [
@@ -23,10 +26,14 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeSection,
   theme,
   onChangeTheme,
+  lang,
+  onChangeLang,
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+
+  const t = TRANSLATIONS[lang];
 
   useEffect(() => {
     const onScroll = () => {
@@ -38,11 +45,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   const links = [
-    { id: 'hero', label: 'Bosh sahifa' },
-    { id: 'programs', label: 'Dasturlar' },
-    { id: 'teachers', label: 'Ustozlar' },
-    { id: 'tuition', label: 'To\'lov va Grant' },
-    { id: 'contact', label: 'Aloqa' },
+    { id: 'hero', label: t.nav.home },
+    { id: 'about', label: t.nav.about },
+    { id: 'programs', label: t.nav.programs },
+    { id: 'achievements', label: t.nav.achievements },
+    { id: 'contact', label: t.nav.contact },
   ];
 
   const handleNav = (id: string) => {
@@ -60,28 +67,28 @@ export const Navbar: React.FC<NavbarProps> = ({
           : 'bg-[#0B132B]/90 backdrop-blur-sm border-b border-white/10 py-3.5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
         {/* Logotip */}
         <button
           type="button"
           onClick={() => handleNav('hero')}
-          className="flex items-center gap-3 text-left shrink-0"
+          className="flex items-center gap-2.5 text-left shrink-0"
         >
-          <SchoolLogo className="w-10 h-10 shadow-md rounded-xl" />
+          <SchoolLogo className="w-9 h-9 sm:w-10 sm:h-10 shadow-md rounded-xl" />
           <div className="leading-tight">
             <span
-              className={`block text-sm sm:text-base font-extrabold tracking-tight ${
+              className={`block text-xs sm:text-base font-extrabold tracking-tight ${
                 scrolled && theme !== 'dark' ? 'text-[#0B132B]' : 'text-white'
               }`}
             >
               BOBORAHIM MASHRAB
             </span>
             <span
-              className={`block text-[11px] font-semibold uppercase tracking-wider ${
+              className={`block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider ${
                 scrolled && theme !== 'dark' ? 'text-amber-600' : 'text-amber-400'
               }`}
             >
-              1–11 Xususiy Maktabi
+              {t.brandSub}
             </span>
           </div>
         </button>
@@ -95,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => handleNav(item.id)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                className={`px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wide whitespace-nowrap transition-colors ${
                   active
                     ? scrolled && theme !== 'dark'
                       ? 'bg-blue-50 text-blue-700'
@@ -111,14 +118,38 @@ export const Navbar: React.FC<NavbarProps> = ({
           })}
         </nav>
 
-        {/* O'ng tugmalar: Rang almashtirgich + Telefon + Qabul */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* O'ng tugmalar: Til + Rang + Qabul */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {/* 3 til tanlagichi (UZ / RU / EN) */}
+          <div
+            className={`hidden sm:flex items-center rounded-xl border p-0.5 text-[11px] font-bold ${
+              scrolled && theme !== 'dark'
+                ? 'border-slate-200 bg-slate-50 text-slate-700'
+                : 'border-white/20 bg-white/10 text-white'
+            }`}
+          >
+            {(['uz', 'ru', 'en'] as Lang[]).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => onChangeLang(code)}
+                className={`px-2 py-1 rounded-lg uppercase transition-colors ${
+                  lang === code
+                    ? 'bg-amber-500 text-white'
+                    : 'hover:bg-white/10 opacity-80 hover:opacity-100'
+                }`}
+              >
+                {code}
+              </button>
+            ))}
+          </div>
+
           {/* Rang o'zgartirish tugmasi */}
           <div className="relative">
             <button
               type="button"
               onClick={() => setPaletteOpen(!paletteOpen)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-colors ${
+              className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-bold transition-colors ${
                 scrolled && theme !== 'dark'
                   ? 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                   : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
@@ -126,7 +157,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               title="Sayt rangini o'zgartirish"
             >
               <Palette className="w-4 h-4 text-amber-500" />
-              <span className="hidden sm:inline">Rang</span>
+              <span className="hidden md:inline">Rang</span>
             </button>
 
             {paletteOpen && (
@@ -134,26 +165,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <div className="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   Mavzu rangini tanlang
                 </div>
-                {THEMES.map((t) => (
+                {THEMES.map((item) => (
                   <button
-                    key={t.id}
+                    key={item.id}
                     type="button"
                     onClick={() => {
-                      onChangeTheme(t.id);
+                      onChangeTheme(item.id);
                       setPaletteOpen(false);
                     }}
                     className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-bold transition-colors ${
-                      theme === t.id ? 'bg-amber-50 text-amber-700' : 'hover:bg-slate-100 text-slate-700'
+                      theme === item.id ? 'bg-amber-50 text-amber-700' : 'hover:bg-slate-100 text-slate-700'
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
                       <span
                         className="w-4 h-4 rounded-full border border-slate-300"
-                        style={{ backgroundColor: t.color }}
+                        style={{ backgroundColor: item.color }}
                       />
-                      <span>{t.label}</span>
+                      <span>{item.label}</span>
                     </span>
-                    {theme === t.id && <Check className="w-3.5 h-3.5 text-amber-600" />}
+                    {theme === item.id && <Check className="w-3.5 h-3.5 text-amber-600" />}
                   </button>
                 ))}
               </div>
@@ -167,15 +198,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             }`}
           >
             <PhoneCall className="w-3.5 h-3.5 text-amber-500" />
-            <span>+998 90 123 45 67</span>
+            <span>{t.ctaPhone}</span>
           </a>
 
           <button
             type="button"
             onClick={() => handleNav('contact')}
-            className="hidden sm:inline-flex px-4 py-2.5 rounded-xl theme-accent-btn text-white text-xs font-bold uppercase tracking-wider shadow-sm whitespace-nowrap"
+            className="hidden sm:inline-flex px-3.5 py-2 rounded-xl theme-accent-btn text-white text-xs font-bold uppercase tracking-wider shadow-sm whitespace-nowrap"
           >
-            Qabulga yozilish
+            {t.ctaApply}
           </button>
 
           {/* Mobil menyu tugmasi */}
@@ -197,6 +228,26 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobil ochiluvchi menyu */}
       {mobileOpen && (
         <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-4 shadow-lg text-slate-800">
+          <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100">
+            <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+              <Globe className="w-3.5 h-3.5" /> Til:
+            </span>
+            <div className="flex gap-1">
+              {(['uz', 'ru', 'en'] as Lang[]).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => onChangeLang(code)}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold uppercase ${
+                    lang === code ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="flex flex-col gap-1">
             {links.map((item) => (
               <button
@@ -217,7 +268,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNav('contact')}
               className="mt-2 w-full py-3 rounded-xl theme-accent-btn text-white text-sm font-bold uppercase"
             >
-              Qabulga yozilish
+              {t.ctaApply}
             </button>
           </div>
         </div>
