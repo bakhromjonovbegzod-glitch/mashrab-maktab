@@ -9,7 +9,7 @@ import { TuitionAndContact, type ApplicationRecord } from './components/TuitionA
 import { AdminModal } from './components/AdminModal';
 import { SchoolLogo } from './components/SchoolLogo';
 import { type NewsItem } from './data/schoolData';
-import { type Lang, TRANSLATIONS } from './data/translations';
+import { type Lang, TRANSLATIONS, validateTranslations } from './data/translations';
 import { Lock } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -52,6 +52,15 @@ export const App: React.FC = () => {
     setLang(next);
     localStorage.setItem('mashrab_lang', next);
   };
+
+  useEffect(() => {
+    validateTranslations();
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = TRANSLATIONS[lang].documentTitle;
+  }, [lang]);
 
   const handleAddApplication = (app: ApplicationRecord) => {
     const updated = [app, ...applications];
@@ -133,7 +142,7 @@ export const App: React.FC = () => {
           <div className="flex items-center gap-3">
             <SchoolLogo className="w-10 h-10 rounded-xl border border-amber-400/30" />
             <div>
-              <div className="text-sm font-extrabold text-white uppercase">Boborahim Mashrab</div>
+              <div className="text-sm font-extrabold text-white uppercase">{t.brandName}</div>
               <div className="text-[11px] text-amber-400 font-semibold">{t.brandSub}</div>
             </div>
           </div>
@@ -166,6 +175,7 @@ export const App: React.FC = () => {
         applications={applications}
         newsItems={customNews}
         onAddNews={handleAddNews}
+        lang={lang}
       />
     </div>
   );

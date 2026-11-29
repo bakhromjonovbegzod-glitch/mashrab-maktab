@@ -207,7 +207,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
 
               <div className="rounded-2xl overflow-hidden border border-slate-200 h-48 bg-slate-100">
                 <iframe
-                  title="School Map"
+                  title={tC.mapTitle}
                   src="https://maps.google.com/maps?q=Namangan%20Boborahim%20Mashrab&t=&z=13&ie=UTF8&iwloc=&output=embed"
                   className="w-full h-full border-0"
                   loading="lazy"

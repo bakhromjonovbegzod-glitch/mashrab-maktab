@@ -14,11 +14,11 @@ interface NavbarProps {
   onChangeLang: (lang: Lang) => void;
 }
 
-const THEMES: { id: SchoolTheme; label: string; color: string }[] = [
-  { id: 'navy', label: 'To\'q ko\'k & Oltin', color: '#0B132B' },
-  { id: 'emerald', label: 'Zumrad yashil', color: '#064E3B' },
-  { id: 'royal', label: 'Oliy moviy', color: '#1D4ED8' },
-  { id: 'dark', label: 'Tungi rejim', color: '#111827' },
+const THEME_IDS: { id: SchoolTheme; color: string }[] = [
+  { id: 'navy', color: '#0B132B' },
+  { id: 'emerald', color: '#064E3B' },
+  { id: 'royal', color: '#1D4ED8' },
+  { id: 'dark', color: '#111827' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -81,7 +81,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 scrolled && theme !== 'dark' ? 'text-[#0B132B]' : 'text-white'
               }`}
             >
-              BOBORAHIM MASHRAB
+              {t.brandName}
             </span>
             <span
               className={`block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider ${
@@ -154,18 +154,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                   : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
               }`}
-              title="Sayt rangini o'zgartirish"
+              title={t.colorTooltip}
             >
               <Palette className="w-4 h-4 text-amber-500" />
               <span className="hidden md:inline">{t.colorBtn}</span>
             </button>
 
             {paletteOpen && (
-              <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-white border border-slate-200 shadow-xl p-2 z-50 text-slate-800">
+              <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-slate-200 shadow-xl p-2 z-50 text-slate-800">
                 <div className="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   {t.colorMenuTitle}
                 </div>
-                {THEMES.map((item) => (
+                {THEME_IDS.map((item) => (
                   <button
                     key={item.id}
                     type="button"
@@ -182,7 +182,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         className="w-4 h-4 rounded-full border border-slate-300"
                         style={{ backgroundColor: item.color }}
                       />
-                      <span>{item.label}</span>
+                      <span>{t.themes[item.id]}</span>
                     </span>
                     {theme === item.id && <Check className="w-3.5 h-3.5 text-amber-600" />}
                   </button>
@@ -218,7 +218,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 ? 'border-slate-200 text-slate-800 bg-slate-50'
                 : 'border-white/20 text-white bg-white/10'
             }`}
-            aria-label="Menyu"
+            aria-label={t.menuAriaLabel}
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -230,7 +230,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-4 shadow-lg text-slate-800">
           <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100">
             <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5" /> Til:
+              <Globe className="w-3.5 h-3.5" /> {t.mobileLangLabel}
             </span>
             <div className="flex gap-1">
               {(['uz', 'ru', 'en'] as Lang[]).map((code) => (

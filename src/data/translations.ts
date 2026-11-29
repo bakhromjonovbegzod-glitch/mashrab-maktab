@@ -2,6 +2,8 @@ export type Lang = 'uz' | 'ru' | 'en';
 
 export const TRANSLATIONS = {
   uz: {
+    documentTitle: 'Boborahim Mashrab 1–11 Xususiy Maktabi — Sifatli Ta\'lim va Yorqin Kelajak',
+    brandName: 'BOBORAHIM MASHRAB',
     brandSub: '1–11 Xususiy Maktabi',
     nav: {
       home: 'Bosh sahifa',
@@ -15,7 +17,16 @@ export const TRANSLATIONS = {
     ctaApply: 'Qabulga ariza',
     ctaPhone: '+998 90 123 45 67',
     colorBtn: 'Rang',
+    colorTooltip: 'Sayt rangini o\'zgartirish',
     colorMenuTitle: 'Mavzu rangini tanlang',
+    mobileLangLabel: 'Til:',
+    menuAriaLabel: 'Menyu',
+    themes: {
+      navy: 'To\'q ko\'k & Oltin',
+      emerald: 'Zumrad yashil',
+      royal: 'Oliy moviy',
+      dark: 'Tungi rejim',
+    },
     hero: {
       badge: '2026–2027 o\'quv yili uchun qabul ochiq',
       title: 'Kelajakni bilim bilan quramiz.',
@@ -94,6 +105,7 @@ export const TRANSLATIONS = {
       addressVal: 'Boborahim Mashrab ko\'chasi, Zamonaviy Ta\'lim Majmuasi',
       tgBtn: 'Telegram orqali yozish',
       callBtn: 'Qo\'ng\'iroq qilish',
+      mapTitle: 'Maktab xaritasi',
       formTitle: 'Onlayn qabul arizasi',
       formSubtitle: 'Barcha maydonlarni to\'ldiring — ariza darhol qabul bo\'limiga tushadi.',
       nameLabel: 'Ota-ona ismi *',
@@ -112,12 +124,36 @@ export const TRANSLATIONS = {
       successDesc3: 'raqamiga qo\'ng\'iroq qilib, batafsil ma\'lumot beradi.',
       againBtn: 'Yana ariza yuborish',
     },
+    admin: {
+      title: 'Maktab Admin Paneli (Boshqaruv)',
+      subtitle: 'Kelgan arizalar va yangiliklarni boshqarish',
+      tabApps: 'Arizalar',
+      tabNews: 'Yangilik qo\'shish',
+      emptyApps: 'Hozircha yangi ariza yo\'q. Saytdagi "Qabul" formasidan ariza yuborib ko\'ring — shu yerda darhol ko\'rinadi!',
+      phoneLabel: 'Telefon:',
+      gradeLabel: 'Sinf:',
+      noteLabel: 'Izoh:',
+      newsTitleLabel: 'Yangilik sarlavhasi *',
+      newsTitlePlaceholder: 'Masalan: IELTS imtihonidan 8.0 natija!',
+      newsCategoryLabel: 'Toifa',
+      catNews: 'Yangilik',
+      catOlympiad: 'Olimpiada',
+      catEvent: 'Tadbir',
+      catAdmission: 'Qabul',
+      newsSummaryLabel: 'Qisqacha matn *',
+      newsSummaryPlaceholder: 'Yangilik tafsilotini yozing...',
+      addBtn: 'Saytga qo\'shish',
+      todayLabel: 'Bugun',
+      closeAriaLabel: 'Yopish',
+    },
     footer: {
       rights: '© 2026 Boborahim Mashrab 1–11 Xususiy Maktabi. Barcha huquqlar himoyalangan.',
       adminBtn: 'Admin panel',
     },
   },
   ru: {
+    documentTitle: 'Частная школа Боборахим Машраб 1–11 — Качественное образование',
+    brandName: 'БОБОРАХИМ МАШРАБ',
     brandSub: 'Частная школа 1–11',
     nav: {
       home: 'Главная',
@@ -131,7 +167,16 @@ export const TRANSLATIONS = {
     ctaApply: 'Подать заявку',
     ctaPhone: '+998 90 123 45 67',
     colorBtn: 'Цвет',
+    colorTooltip: 'Изменить цвет сайта',
     colorMenuTitle: 'Выберите цвет темы',
+    mobileLangLabel: 'Язык:',
+    menuAriaLabel: 'Меню',
+    themes: {
+      navy: 'Тёмно-синий и Золотой',
+      emerald: 'Изумрудный',
+      royal: 'Королевский синий',
+      dark: 'Тёмный режим',
+    },
     hero: {
       badge: 'Открыт приём на 2026–2027 учебный год',
       title: 'Строим будущее через знания.',
@@ -210,6 +255,7 @@ export const TRANSLATIONS = {
       addressVal: 'ул. Боборахима Машраба, Современный Образовательный Комплекс',
       tgBtn: 'Написать в Telegram',
       callBtn: 'Позвонить',
+      mapTitle: 'Карта школы',
       formTitle: 'Онлайн-заявка на поступление',
       formSubtitle: 'Заполните все поля — заявка сразу поступит в приёмную комиссию.',
       nameLabel: 'Имя родителя *',
@@ -228,12 +274,36 @@ export const TRANSLATIONS = {
       successDesc3: 'и предоставит подробную информацию.',
       againBtn: 'Отправить ещё заявку',
     },
+    admin: {
+      title: 'Админ-панель школы (Управление)',
+      subtitle: 'Управление заявками родителей и новостями',
+      tabApps: 'Заявки',
+      tabNews: 'Добавить новость',
+      emptyApps: 'Пока нет новых заявок. Отправьте тестовую заявку через форму «Приём» на сайте — она сразу появится здесь!',
+      phoneLabel: 'Телефон:',
+      gradeLabel: 'Класс:',
+      noteLabel: 'Примечание:',
+      newsTitleLabel: 'Заголовок новости *',
+      newsTitlePlaceholder: 'Например: Результат IELTS 8.0!',
+      newsCategoryLabel: 'Категория',
+      catNews: 'Новость',
+      catOlympiad: 'Олимпиада',
+      catEvent: 'Событие',
+      catAdmission: 'Приём',
+      newsSummaryLabel: 'Краткий текст *',
+      newsSummaryPlaceholder: 'Введите описание новости...',
+      addBtn: 'Опубликовать на сайте',
+      todayLabel: 'Сегодня',
+      closeAriaLabel: 'Закрыть',
+    },
     footer: {
       rights: '© 2026 Частная школа Боборахим Машраб 1–11. Все права защищены.',
       adminBtn: 'Админ-панель',
     },
   },
   en: {
+    documentTitle: 'Boborahim Mashrab 1–11 Private School — Quality Education & Bright Future',
+    brandName: 'BOBORAHIM MASHRAB',
     brandSub: 'Private School 1–11',
     nav: {
       home: 'Home',
@@ -247,7 +317,16 @@ export const TRANSLATIONS = {
     ctaApply: 'Apply Now',
     ctaPhone: '+998 90 123 45 67',
     colorBtn: 'Theme',
+    colorTooltip: 'Change website color',
     colorMenuTitle: 'Choose color theme',
+    mobileLangLabel: 'Language:',
+    menuAriaLabel: 'Menu',
+    themes: {
+      navy: 'Navy & Gold',
+      emerald: 'Emerald Green',
+      royal: 'Royal Blue',
+      dark: 'Dark Mode',
+    },
     hero: {
       badge: 'Admissions Open for 2026–2027',
       title: 'Building the Future with Knowledge.',
@@ -326,6 +405,7 @@ export const TRANSLATIONS = {
       addressVal: 'Boborahim Mashrab Street, Modern Education Campus',
       tgBtn: 'Message on Telegram',
       callBtn: 'Call Us',
+      mapTitle: 'School Location Map',
       formTitle: 'Online Admission Form',
       formSubtitle: 'Fill out all fields — your application goes directly to our admissions office.',
       nameLabel: 'Parent Name *',
@@ -344,9 +424,68 @@ export const TRANSLATIONS = {
       successDesc3: 'shortly with full details.',
       againBtn: 'Submit Another Application',
     },
+    admin: {
+      title: 'School Admin Panel',
+      subtitle: 'Manage parent applications and school news',
+      tabApps: 'Applications',
+      tabNews: 'Add News',
+      emptyApps: 'No applications yet. Submit a test application via the Admission form on the site — it will appear here immediately!',
+      phoneLabel: 'Phone:',
+      gradeLabel: 'Grade:',
+      noteLabel: 'Note:',
+      newsTitleLabel: 'News Title *',
+      newsTitlePlaceholder: 'e.g. Students score 8.0 on IELTS!',
+      newsCategoryLabel: 'Category',
+      catNews: 'News',
+      catOlympiad: 'Olympiad',
+      catEvent: 'Event',
+      catAdmission: 'Admissions',
+      newsSummaryLabel: 'Short Summary *',
+      newsSummaryPlaceholder: 'Enter news details...',
+      addBtn: 'Publish to Site',
+      todayLabel: 'Today',
+      closeAriaLabel: 'Close',
+    },
     footer: {
       rights: '© 2026 Boborahim Mashrab 1–11 Private School. All rights reserved.',
       adminBtn: 'Admin Panel',
     },
   },
 } as const;
+
+function collectKeys(obj: Record<string, unknown>, prefix = ''): string[] {
+  const keys: string[] = [];
+  for (const [k, v] of Object.entries(obj)) {
+    const path = prefix ? `${prefix}.${k}` : k;
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      keys.push(...collectKeys(v as Record<string, unknown>, path));
+    } else {
+      keys.push(path);
+    }
+  }
+  return keys;
+}
+
+/**
+ * Validates that every translation key exists in all 3 languages (uz, ru, en).
+ * Logs missing keys in development mode.
+ */
+export function validateTranslations(): { valid: boolean; missing: string[] } {
+  const baseKeys = collectKeys(TRANSLATIONS.uz as unknown as Record<string, unknown>);
+  const missing: string[] = [];
+
+  for (const lang of ['ru', 'en'] as const) {
+    const langKeys = new Set(collectKeys(TRANSLATIONS[lang] as unknown as Record<string, unknown>));
+    for (const key of baseKeys) {
+      if (!langKeys.has(key)) {
+        missing.push(`${lang}.${key}`);
+      }
+    }
+  }
+
+  if (missing.length > 0 && import.meta.env.DEV) {
+    console.warn('[i18n] Missing translation keys:', missing);
+  }
+
+  return { valid: missing.length === 0, missing };
+}
