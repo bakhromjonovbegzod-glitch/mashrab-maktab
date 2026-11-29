@@ -1,12 +1,16 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Navbar, type SchoolTheme } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { SchoolInfoHub, type HubTabId } from './components/SchoolInfoHub';
+import { HomeDirectory } from './components/HomeDirectory';
+import { AboutAndAchievements } from './components/AboutAndAchievements';
+import { ProgramsSection } from './components/ProgramsSection';
+import { TeachersAndFacilities } from './components/TeachersAndFacilities';
 import { TuitionAndContact } from './components/TuitionAndContact';
+import { NewsAndFaq } from './components/NewsAndFaq';
 import { SchoolLogo } from './components/SchoolLogo';
 import { AdminRouter } from './pages/admin/AdminRouter';
 import { type Lang, TRANSLATIONS, validateTranslations } from './data/translations';
-import { PhoneCall, ArrowRight } from 'lucide-react';
+import { PhoneCall, ArrowRight, ArrowLeft } from 'lucide-react';
 import {
   type NewsRecord,
   type GalleryRecord,
@@ -14,10 +18,28 @@ import {
   fetchGallery,
 } from './services/schoolService';
 
+type PageId = 'hero' | 'about' | 'programs' | 'teachers' | 'tuition' | 'news' | 'contact';
+
+const PAGE_ROUTES: Record<PageId, string> = {
+  hero: '/',
+  about: '/about',
+  programs: '/programs',
+  teachers: '/teachers',
+  tuition: '/tuition',
+  news: '/news',
+  contact: '/contact',
+};
+
+function getPageFromPathname(pathname: string): PageId {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  const entry = (Object.entries(PAGE_ROUTES) as [PageId, string][]).find(
+    ([, route]) => route === clean
+  );
+  return entry ? entry[0] : 'hero';
+}
+
 export const App: React.FC = () => {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname);
-  const [activeSection, setActiveSection] = useState('hero');
-  const [activeHubTab, setActiveHubTab] = useState<HubTabId>('about');
   const [selectedGrade, setSelectedGrade] = useState('1–4');
 
   const [theme, setTheme] = useState<SchoolTheme>(() => {
@@ -32,17 +54,21 @@ export const App: React.FC = () => {
   const [customGallery, setCustomGallery] = useState<GalleryRecord[]>([]);
 
   const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
+  const activePage = getPageFromPathname(pathname);
 
   const navigateUrl = useCallback((path: string) => {
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
       setPathname(path);
-      window.scrollTo({ top: 0 });
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   useEffect(() => {
-    const onPopState = () => setPathname(window.location.pathname);
+    const onPopState = () => {
+      setPathname(window.location.pathname);
+      window.scrollTo({ top: 0 });
+    };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
@@ -85,37 +111,30 @@ export const App: React.FC = () => {
   }
 
   const handleNavigate = (id: string) => {
-    setActiveSection(id);
-    if (id === 'about' || id === 'achievements') {
-      setActiveHubTab('about');
-      document.getElementById('school-hub')?.scrollIntoView({ behavior: 'smooth' });
+    if (id === 'achievements') {
+      navigateUrl(PAGE_ROUTES.about);
       return;
     }
-    if (id === 'programs') {
-      setActiveHubTab('programs');
-      document.getElementById('school-hub')?.scrollIntoView({ behavior: 'smooth' });
-      return;
-    }
-    if (id === 'teachers') {
-      setActiveHubTab('teachers');
-      document.getElementById('school-hub')?.scrollIntoView({ behavior: 'smooth' });
-      return;
-    }
-    if (id === 'tuition') {
-      setActiveHubTab('tuition');
-      document.getElementById('school-hub')?.scrollIntoView({ behavior: 'smooth' });
-      return;
-    }
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    const targetPage = (id in PAGE_ROUTES ? id : 'hero') as PageId;
+    navigateUrl(PAGE_ROUTES[targetPage]);
   };
 
   const t = TRANSLATIONS[lang];
+
+  const subPagePills: { id: Exclude<PageId, 'hero'>; label: string }[] = [
+    { id: 'about', label: t.hubTabs.about },
+    { id: 'programs', label: t.hubTabs.programs },
+    { id: 'teachers', label: t.hubTabs.teachers },
+    { id: 'tuition', label: t.hubTabs.tuition },
+    { id: 'news', label: t.hubTabs.news },
+    { id: 'contact', label: t.nav.contact },
+  ];
 
   return (
     <div data-theme={theme} className="min-h-screen flex flex-col theme-page">
       <Navbar
         onNavigate={handleNavigate}
-        activeSection={activeSection}
+        activeSection={activePage}
         theme={theme}
         onChangeTheme={handleChangeTheme}
         lang={lang}
@@ -123,35 +142,87 @@ export const App: React.FC = () => {
       />
 
       <main className="flex-1">
-        <Hero
-          onApply={() => handleNavigate('contact')}
-          onExplore={() => handleNavigate('about')}
-          lang={lang}
-        />
+        {activePage === 'hero' ? (
+          <>
+            <Hero
+              onApply={() => handleNavigate('contact')}
+              onExplore={() => handleNavigate('about')}
+              lang={lang}
+            />
+            <HomeDirectory lang={lang} onNavigatePage={handleNavigate} />
+          </>
+        ) : (
+          <>
+            {/* Alohida sahifa navigatsiya paneli */}
+            <div className="pt-20 sm:pt-24 pb-3 theme-section-alt border-b theme-border">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('hero')}
+                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold theme-text hover:opacity-80 w-fit py-1"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>{t.pagesMenu.backHome}</span>
+                </button>
 
-        {/* Barcha maktab ma'lumotlari bitta ixcham Tab bo'limida */}
-        <SchoolInfoHub
-          activeTab={activeHubTab}
-          onChangeTab={(tab) => {
-            setActiveHubTab(tab);
-            document.getElementById('school-hub')?.scrollIntoView({ behavior: 'smooth' });
-          }}
-          lang={lang}
-          customGallery={customGallery}
-          customNews={customNews}
-          selectedGrade={selectedGrade}
-          onSelectGrade={setSelectedGrade}
-          onGoToContact={() => handleNavigate('contact')}
-        />
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
+                  {subPagePills.map((pill) => {
+                    const isActive = activePage === pill.id;
+                    return (
+                      <button
+                        key={pill.id}
+                        type="button"
+                        onClick={() => handleNavigate(pill.id)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 ${
+                          isActive
+                            ? 'theme-accent-btn text-white shadow-sm'
+                            : 'theme-card theme-text border theme-border hover:opacity-85'
+                        }`}
+                      >
+                        {pill.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
 
-        {/* Qabul va Manzil */}
-        <TuitionAndContact
-          lang={lang}
-          mode="contact-only"
-          selectedGrade={selectedGrade}
-          onSelectGrade={setSelectedGrade}
-          onApplicationSubmitted={() => {}}
-        />
+            {activePage === 'about' && <AboutAndAchievements lang={lang} />}
+            {activePage === 'programs' && (
+              <ProgramsSection
+                lang={lang}
+                onSelectGrade={(grade) => {
+                  setSelectedGrade(grade);
+                  handleNavigate('contact');
+                }}
+              />
+            )}
+            {activePage === 'teachers' && (
+              <TeachersAndFacilities lang={lang} customGallery={customGallery} />
+            )}
+            {activePage === 'tuition' && (
+              <TuitionAndContact
+                lang={lang}
+                mode="tuition-only"
+                selectedGrade={selectedGrade}
+                onSelectGrade={setSelectedGrade}
+                onApplicationSubmitted={() => {}}
+              />
+            )}
+            {activePage === 'news' && (
+              <NewsAndFaq lang={lang} customNews={customNews} />
+            )}
+            {activePage === 'contact' && (
+              <TuitionAndContact
+                lang={lang}
+                mode="contact-only"
+                selectedGrade={selectedGrade}
+                onSelectGrade={setSelectedGrade}
+                onApplicationSubmitted={() => {}}
+              />
+            )}
+          </>
+        )}
       </main>
 
       <footer className="navy-gradient text-slate-300 pt-12 pb-24 sm:pb-12 border-t border-white/10">
@@ -168,6 +239,7 @@ export const App: React.FC = () => {
             <button type="button" onClick={() => handleNavigate('hero')} className="hover:text-white">{t.nav.home}</button>
             <button type="button" onClick={() => handleNavigate('about')} className="hover:text-white">{t.nav.about}</button>
             <button type="button" onClick={() => handleNavigate('programs')} className="hover:text-white">{t.nav.programs}</button>
+            <button type="button" onClick={() => handleNavigate('teachers')} className="hover:text-white">{t.nav.teachers}</button>
             <button type="button" onClick={() => handleNavigate('tuition')} className="hover:text-white">{t.nav.tuition}</button>
             <button type="button" onClick={() => handleNavigate('contact')} className="hover:text-white">{t.nav.contact}</button>
           </div>

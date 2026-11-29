@@ -194,6 +194,12 @@ export const TRANSLATIONS = {
       tuition: 'To\'lov va Grant',
       news: 'Yangiliklar va FAQ',
     },
+    pagesMenu: {
+      title: 'Maktab bo\'limlari',
+      sub: 'Kerakli bo\'limni tanlang — har biri alohida sahifada ochiladi',
+      backHome: 'Bosh sahifaga',
+      openLabel: 'Ochish',
+    },
   },
   ru: {
     documentTitle: 'Частная школа Боборахим Машраб 1–11 — Качественное образование',
@@ -388,6 +394,12 @@ export const TRANSLATIONS = {
       tuition: 'Оплата и Гранты',
       news: 'Новости и FAQ',
     },
+    pagesMenu: {
+      title: 'Разделы школы',
+      sub: 'Выберите нужный раздел — каждый открывается на отдельной странице',
+      backHome: 'На главную',
+      openLabel: 'Открыть',
+    },
   },
   en: {
     documentTitle: 'Boborahim Mashrab 1–11 Private School — Quality Education & Bright Future',
@@ -581,6 +593,12 @@ export const TRANSLATIONS = {
       teachers: 'Faculty & Campus',
       tuition: 'Tuition & Grants',
       news: 'News & FAQ',
+    },
+    pagesMenu: {
+      title: 'School Sections',
+      sub: 'Choose a section — each opens on its own dedicated page',
+      backHome: 'Back to Home',
+      openLabel: 'Open',
     },
   },
 } as const;
