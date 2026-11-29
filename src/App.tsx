@@ -9,6 +9,7 @@ import { TuitionAndContact } from './components/TuitionAndContact';
 import { SchoolLogo } from './components/SchoolLogo';
 import { AdminRouter } from './pages/admin/AdminRouter';
 import { type Lang, TRANSLATIONS, validateTranslations } from './data/translations';
+import { PhoneCall, ArrowRight } from 'lucide-react';
 import {
   type NewsRecord,
   type GalleryRecord,
@@ -149,7 +150,7 @@ export const App: React.FC = () => {
         />
       </main>
 
-      <footer className="navy-gradient text-slate-300 py-12 border-t border-white/10">
+      <footer className="navy-gradient text-slate-300 pt-12 pb-24 sm:pb-12 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <SchoolLogo className="w-10 h-10 rounded-xl border border-amber-400/30" />
@@ -172,6 +173,25 @@ export const App: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      {/* Mobil ekranlar uchun pastki tezkor tugmalar paneli */}
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#070D1F]/95 backdrop-blur-md border-t border-white/15 px-3 py-2.5 flex items-center gap-2.5 shadow-2xl">
+        <a
+          href="tel:+998901234567"
+          className="flex-1 py-3 rounded-xl bg-emerald-600 active:bg-emerald-700 text-white text-xs font-extrabold uppercase tracking-wide flex items-center justify-center gap-1.5"
+        >
+          <PhoneCall className="w-4 h-4" />
+          <span>{t.contact.callBtn}</span>
+        </a>
+        <button
+          type="button"
+          onClick={() => handleNavigate('contact')}
+          className="flex-1 py-3 rounded-xl theme-accent-btn text-white text-xs font-extrabold uppercase tracking-wide flex items-center justify-center gap-1.5"
+        >
+          <span>{t.ctaApply}</span>
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </div>
     </div>
   );
 };

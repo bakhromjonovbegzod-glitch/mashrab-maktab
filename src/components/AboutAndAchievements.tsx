@@ -15,7 +15,7 @@ export const AboutAndAchievements: React.FC<AboutAndAchievementsProps> = ({ lang
   return (
     <>
       {/* Maktab haqida va Nega biz? */}
-      <section id="about" className="py-20 theme-section border-b">
+      <section id="about" className="py-14 sm:py-20 theme-section border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-12">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
@@ -48,7 +48,7 @@ export const AboutAndAchievements: React.FC<AboutAndAchievementsProps> = ({ lang
       </section>
 
       {/* Natijalar va Yutuqlar bloki */}
-      <section id="achievements" className="py-20 navy-gradient text-white border-b border-white/10">
+      <section id="achievements" className="py-14 sm:py-20 navy-gradient text-white border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">

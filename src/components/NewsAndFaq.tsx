@@ -35,7 +35,7 @@ export const NewsAndFaq: React.FC<NewsAndFaqProps> = ({ customNews, lang }) => {
 
   return (
     <>
-      <section id="news" className="py-20 theme-section-alt border-b">
+      <section id="news" className="py-14 sm:py-20 theme-section-alt border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
@@ -72,7 +72,7 @@ export const NewsAndFaq: React.FC<NewsAndFaqProps> = ({ customNews, lang }) => {
         </div>
       </section>
 
-      <section id="faq" className="py-20 theme-section border-b">
+      <section id="faq" className="py-14 sm:py-20 theme-section border-b">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">

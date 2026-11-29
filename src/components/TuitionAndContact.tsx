@@ -84,7 +84,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
 
   return (
     <>
-      <section id="tuition" className="py-20 theme-section-alt border-b">
+      <section id="tuition" className="py-14 sm:py-20 theme-section-alt border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14">
             <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
@@ -169,7 +169,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
         </div>
       </section>
 
-      <section id="contact" className="py-20 theme-section border-b">
+      <section id="contact" className="py-14 sm:py-20 theme-section border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-5">

@@ -15,23 +15,23 @@ export const ProgramsSection: React.FC<ProgramsSectionProps> = ({ onSelectGrade,
   const current = stages.find((s) => s.id === activeId) || stages[0];
 
   return (
-    <section id="programs" className="py-20 lg:py-24 theme-section-alt border-b">
+    <section id="programs" className="py-14 sm:py-20 lg:py-24 theme-section-alt border-b">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-12">
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
           <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
             {t.badge}
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white">{t.title}</h2>
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-white">{t.title}</h2>
           <p className="mt-3 theme-muted text-sm sm:text-base">{t.subtitle}</p>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-3 mb-10">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap sm:justify-center gap-2.5 sm:gap-3 mb-8 sm:mb-10">
           {stages.map((stage) => (
             <button
               key={stage.id}
               type="button"
               onClick={() => setActiveId(stage.id)}
-              className={`px-5 py-3 rounded-2xl text-sm font-bold transition-all border ${
+              className={`px-4 py-3 sm:px-5 rounded-2xl text-xs sm:text-sm font-bold transition-all border ${
                 activeId === stage.id
                   ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md'
                   : 'theme-card-surface text-slate-200 hover:border-amber-400/50'
@@ -44,7 +44,7 @@ export const ProgramsSection: React.FC<ProgramsSectionProps> = ({ onSelectGrade,
 
         <div className="theme-card-surface rounded-3xl border shadow-xl overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-5 h-72 lg:h-[440px]">
+            <div className="lg:col-span-5 h-52 sm:h-72 lg:h-[440px]">
               <img src={current.image} alt={current.title} className="w-full h-full object-cover" />
             </div>
 
