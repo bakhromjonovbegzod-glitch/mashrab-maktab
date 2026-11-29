@@ -1,15 +1,36 @@
 import React from 'react';
 import { getLocalizedData } from '../data/localizedData';
+import { type GalleryRecord } from '../services/schoolService';
 import { type Lang, TRANSLATIONS } from '../data/translations';
 import { Award, Quote } from 'lucide-react';
 
 interface TeachersAndFacilitiesProps {
   lang: Lang;
+  customGallery?: GalleryRecord[];
 }
 
-export const TeachersAndFacilities: React.FC<TeachersAndFacilitiesProps> = ({ lang }) => {
+export const TeachersAndFacilities: React.FC<TeachersAndFacilitiesProps> = ({
+  lang,
+  customGallery = [],
+}) => {
   const t = TRANSLATIONS[lang].teachers;
   const data = getLocalizedData(lang);
+
+  const mappedGallery = customGallery
+    .filter((g) => g.published)
+    .map((g) => ({
+      title: lang === 'ru' ? g.title_ru || g.title_uz : lang === 'en' ? g.title_en || g.title_uz : g.title_uz,
+      category: g.category,
+      desc:
+        lang === 'ru'
+          ? g.description_ru || g.description_uz
+          : lang === 'en'
+          ? g.description_en || g.description_uz
+          : g.description_uz,
+      image: g.image_url,
+    }));
+
+  const allFacilities = [...mappedGallery, ...data.facilities];
 
   return (
     <>
@@ -59,7 +80,7 @@ export const TeachersAndFacilities: React.FC<TeachersAndFacilitiesProps> = ({ la
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {data.facilities.map((item, idx) => (
+            {allFacilities.map((item, idx) => (
               <div key={idx} className="school-card rounded-2xl overflow-hidden grid grid-cols-1 sm:grid-cols-12">
                 <div className="sm:col-span-5 h-48 sm:h-full">
                   <img src={item.image} alt={item.title} loading="lazy" className="w-full h-full object-cover" />
@@ -69,7 +90,7 @@ export const TeachersAndFacilities: React.FC<TeachersAndFacilitiesProps> = ({ la
                     {item.category}
                   </span>
                   <h3 className="text-lg font-extrabold text-[#0B132B] mt-1">{item.title}</h3>
-                  <p className="text-sm text-slate-600 mt-2 leading-relaxed">{item.desc}</p>
+                  {item.desc && <p className="text-sm text-slate-600 mt-2 leading-relaxed">{item.desc}</p>}
                 </div>
               </div>
             ))}

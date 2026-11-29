@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { type NewsItem } from '../data/schoolData';
+import { type NewsRecord } from '../services/schoolService';
 import { getLocalizedData } from '../data/localizedData';
 import { type Lang, TRANSLATIONS } from '../data/translations';
 import { Calendar, ChevronDown, HelpCircle, Newspaper } from 'lucide-react';
 
 interface NewsAndFaqProps {
-  customNews: NewsItem[];
+  customNews: NewsRecord[];
   lang: Lang;
 }
 
@@ -14,7 +14,24 @@ export const NewsAndFaq: React.FC<NewsAndFaqProps> = ({ customNews, lang }) => {
   const tNews = TRANSLATIONS[lang].news;
   const tFaq = TRANSLATIONS[lang].faq;
   const localized = getLocalizedData(lang);
-  const allNews = [...customNews, ...localized.news];
+
+  const mappedCustom = customNews
+    .filter((n) => n.published)
+    .map((n) => ({
+      id: n.id,
+      date: new Date(n.created_at).toLocaleDateString(lang === 'ru' ? 'ru-RU' : lang === 'en' ? 'en-US' : 'uz-UZ'),
+      category: n.category,
+      title: lang === 'ru' ? n.title_ru || n.title_uz : lang === 'en' ? n.title_en || n.title_uz : n.title_uz,
+      summary:
+        lang === 'ru'
+          ? n.description_ru || n.description_uz
+          : lang === 'en'
+          ? n.description_en || n.description_uz
+          : n.description_uz,
+      image: n.image_url,
+    }));
+
+  const allNews = [...mappedCustom, ...localized.news];
 
   return (
     <>

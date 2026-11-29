@@ -1,37 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import { getLocalizedData } from '../data/localizedData';
 import { type Lang, TRANSLATIONS } from '../data/translations';
+import { submitApplication, type ApplicationRecord } from '../services/schoolService';
 import { Check, Award, Phone, MapPin, Clock, Send, CheckCircle2, MessageCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
-
-export interface ApplicationRecord {
-  id: string;
-  parentName: string;
-  phone: string;
-  grade: string;
-  note: string;
-  createdAt: string;
-}
 
 interface TuitionAndContactProps {
   selectedGrade: string;
   onSelectGrade: (grade: string) => void;
-  onAddApplication: (app: ApplicationRecord) => void;
+  onApplicationSubmitted: (app: ApplicationRecord) => void;
   lang: Lang;
 }
 
 export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
   selectedGrade,
   onSelectGrade,
-  onAddApplication,
+  onApplicationSubmitted,
   lang,
 }) => {
   const [form, setForm] = useState({
     parentName: '',
+    studentName: '',
     phone: '',
     grade: selectedGrade || '1–4',
     note: '',
   });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   const tT = TRANSLATIONS[lang].tuition;
@@ -49,18 +44,26 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
     }
   }, [selectedGrade]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onAddApplication({
-      id: Date.now().toString(),
-      parentName: form.parentName,
-      phone: form.phone,
-      grade: form.grade,
-      note: form.note,
-      createdAt: new Date().toLocaleString(),
-    });
-    setSubmitted(true);
-    confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await submitApplication({
+        parent_name: form.parentName,
+        phone: form.phone,
+        student_name: form.studentName,
+        grade: form.grade,
+        message: form.note,
+      });
+      onApplicationSubmitted(res.record);
+      setSubmitted(true);
+      confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+    } catch {
+      setSubmitError(tC.submitError);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -260,6 +263,19 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                       </div>
 
                       <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">{tC.studentNameLabel}</label>
+                        <input
+                          type="text"
+                          value={form.studentName}
+                          onChange={(e) => setForm({ ...form, studentName: e.target.value })}
+                          placeholder={tC.studentNamePlaceholder}
+                          className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 text-sm outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
                         <label className="block text-xs font-bold text-slate-700 mb-1.5">{tC.phoneLabel}</label>
                         <input
                           type="tel"
@@ -270,19 +286,19 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                           className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 text-sm outline-none"
                         />
                       </div>
-                    </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1.5">{tC.gradeLabel}</label>
-                      <select
-                        value={form.grade}
-                        onChange={(e) => setForm({ ...form, grade: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 focus:border-blue-600 text-sm outline-none"
-                      >
-                        <option value="1–4">{tC.gradeOpt1}</option>
-                        <option value="5–9">{tC.gradeOpt2}</option>
-                        <option value="10–11">{tC.gradeOpt3}</option>
-                      </select>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">{tC.gradeLabel}</label>
+                        <select
+                          value={form.grade}
+                          onChange={(e) => setForm({ ...form, grade: e.target.value })}
+                          className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 focus:border-blue-600 text-sm outline-none"
+                        >
+                          <option value="1–4">{tC.gradeOpt1}</option>
+                          <option value="5–9">{tC.gradeOpt2}</option>
+                          <option value="10–11">{tC.gradeOpt3}</option>
+                        </select>
+                      </div>
                     </div>
 
                     <div>
@@ -296,12 +312,19 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                       />
                     </div>
 
+                    {submitError && (
+                      <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                        {submitError}
+                      </div>
+                    )}
+
                     <button
                       type="submit"
-                      className="w-full py-4 rounded-xl theme-accent-btn text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md"
+                      disabled={submitting}
+                      className="w-full py-4 rounded-xl theme-accent-btn text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md disabled:opacity-60"
                     >
                       <Send className="w-4 h-4" />
-                      <span>{tC.submitBtn}</span>
+                      <span>{submitting ? tC.submittingBtn : tC.submitBtn}</span>
                     </button>
                   </form>
                 )}

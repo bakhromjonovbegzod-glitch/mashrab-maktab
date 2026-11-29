@@ -1,15 +1,30 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Navbar, type SchoolTheme } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { AboutAndAchievements } from './components/AboutAndAchievements';
 import { ProgramsSection } from './components/ProgramsSection';
 import { TeachersAndFacilities } from './components/TeachersAndFacilities';
 import { NewsAndFaq } from './components/NewsAndFaq';
-import { TuitionAndContact, type ApplicationRecord } from './components/TuitionAndContact';
+import { TuitionAndContact } from './components/TuitionAndContact';
 import { AdminModal } from './components/AdminModal';
 import { SchoolLogo } from './components/SchoolLogo';
-import { type NewsItem } from './data/schoolData';
 import { type Lang, TRANSLATIONS, validateTranslations } from './data/translations';
+import {
+  type ApplicationRecord,
+  type ApplicationStatus,
+  type NewsRecord,
+  type GalleryRecord,
+  fetchApplications,
+  updateApplicationStatus,
+  deleteApplication,
+  fetchNews,
+  createNews,
+  updateNews,
+  deleteNews,
+  fetchGallery,
+  createGalleryItem,
+  deleteGalleryItem,
+} from './services/schoolService';
 import { Lock } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -25,23 +40,30 @@ export const App: React.FC = () => {
     return (localStorage.getItem('mashrab_lang') as Lang) || 'uz';
   });
 
-  const [applications, setApplications] = useState<ApplicationRecord[]>(() => {
-    try {
-      const saved = localStorage.getItem('mashrab_apps');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [applications, setApplications] = useState<ApplicationRecord[]>([]);
+  const [customNews, setCustomNews] = useState<NewsRecord[]>([]);
+  const [customGallery, setCustomGallery] = useState<GalleryRecord[]>([]);
 
-  const [customNews, setCustomNews] = useState<NewsItem[]>(() => {
-    try {
-      const saved = localStorage.getItem('mashrab_custom_news');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const loadAllData = useCallback(async () => {
+    const [apps, news, gallery] = await Promise.all([
+      fetchApplications(),
+      fetchNews(),
+      fetchGallery(),
+    ]);
+    setApplications(apps);
+    setCustomNews(news);
+    setCustomGallery(gallery);
+  }, []);
+
+  useEffect(() => {
+    validateTranslations();
+    loadAllData();
+  }, [loadAllData]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = TRANSLATIONS[lang].documentTitle;
+  }, [lang]);
 
   const handleChangeTheme = (next: SchoolTheme) => {
     setTheme(next);
@@ -53,25 +75,46 @@ export const App: React.FC = () => {
     localStorage.setItem('mashrab_lang', next);
   };
 
-  useEffect(() => {
-    validateTranslations();
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-    document.title = TRANSLATIONS[lang].documentTitle;
-  }, [lang]);
-
-  const handleAddApplication = (app: ApplicationRecord) => {
-    const updated = [app, ...applications];
-    setApplications(updated);
-    localStorage.setItem('mashrab_apps', JSON.stringify(updated));
+  const handleApplicationSubmitted = (record: ApplicationRecord) => {
+    setApplications((prev) => [record, ...prev]);
   };
 
-  const handleAddNews = (item: NewsItem) => {
-    const updated = [item, ...customNews];
-    setCustomNews(updated);
-    localStorage.setItem('mashrab_custom_news', JSON.stringify(updated));
+  const handleUpdateAppStatus = async (id: string, status: ApplicationStatus) => {
+    await updateApplicationStatus(id, status);
+    setApplications((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
+  };
+
+  const handleDeleteApp = async (id: string) => {
+    await deleteApplication(id);
+    setApplications((prev) => prev.filter((a) => a.id !== id));
+  };
+
+  const handleAddNews = async (payload: Omit<NewsRecord, 'id' | 'created_at'>) => {
+    const created = await createNews(payload);
+    setCustomNews((prev) => [created, ...prev]);
+  };
+
+  const handleUpdateNews = async (
+    id: string,
+    patch: Partial<Omit<NewsRecord, 'id' | 'created_at'>>
+  ) => {
+    await updateNews(id, patch);
+    setCustomNews((prev) => prev.map((n) => (n.id === id ? { ...n, ...patch } : n)));
+  };
+
+  const handleDeleteNews = async (id: string) => {
+    await deleteNews(id);
+    setCustomNews((prev) => prev.filter((n) => n.id !== id));
+  };
+
+  const handleAddGallery = async (payload: Omit<GalleryRecord, 'id' | 'created_at'>) => {
+    const created = await createGalleryItem(payload);
+    setCustomGallery((prev) => [created, ...prev]);
+  };
+
+  const handleDeleteGallery = async (id: string) => {
+    await deleteGalleryItem(id);
+    setCustomGallery((prev) => prev.filter((g) => g.id !== id));
   };
 
   useEffect(() => {
@@ -125,7 +168,7 @@ export const App: React.FC = () => {
           }}
         />
 
-        <TeachersAndFacilities lang={lang} />
+        <TeachersAndFacilities lang={lang} customGallery={customGallery} />
 
         <NewsAndFaq customNews={customNews} lang={lang} />
 
@@ -133,7 +176,7 @@ export const App: React.FC = () => {
           lang={lang}
           selectedGrade={selectedGrade}
           onSelectGrade={setSelectedGrade}
-          onAddApplication={handleAddApplication}
+          onApplicationSubmitted={handleApplicationSubmitted}
         />
       </main>
 
@@ -174,7 +217,15 @@ export const App: React.FC = () => {
         onClose={() => setAdminOpen(false)}
         applications={applications}
         newsItems={customNews}
+        galleryItems={customGallery}
+        onRefreshData={loadAllData}
+        onUpdateAppStatus={handleUpdateAppStatus}
+        onDeleteApp={handleDeleteApp}
         onAddNews={handleAddNews}
+        onUpdateNews={handleUpdateNews}
+        onDeleteNews={handleDeleteNews}
+        onAddGallery={handleAddGallery}
+        onDeleteGallery={handleDeleteGallery}
         lang={lang}
       />
     </div>

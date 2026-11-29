@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mashrab-maktab.vercel.app/sitemap.xml
