@@ -53,9 +53,11 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
       return;
     }
 
-    // 60s client-side rate-limit cooldown
+    // 60s client-side rate-limit cooldown + bir xil arizani qayta yuborishdan himoya
     const lastTs = Number(localStorage.getItem('mashrab_last_submit') || '0');
-    if (Date.now() - lastTs < 60_000) {
+    const currentSignature = `${form.phone.trim()}|${form.grade}|${form.parentName.trim().toLowerCase()}`;
+    const lastSignature = localStorage.getItem('mashrab_last_payload');
+    if (Date.now() - lastTs < 60_000 || (lastSignature === currentSignature && Date.now() - lastTs < 600_000)) {
       setSubmitError(tC.rateLimitError);
       return;
     }
@@ -71,6 +73,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
         message: form.note,
       });
       localStorage.setItem('mashrab_last_submit', String(Date.now()));
+      localStorage.setItem('mashrab_last_payload', currentSignature);
       onApplicationSubmitted(res.record);
       setSubmitted(true);
       confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });

@@ -36,6 +36,7 @@ export interface GalleryRecord {
   description_ru: string;
   description_en: string;
   category: string;
+  album?: string;
   image_url: string;
   published: boolean;
   sort_order: number;

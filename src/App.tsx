@@ -6,31 +6,20 @@ import { ProgramsSection } from './components/ProgramsSection';
 import { TeachersAndFacilities } from './components/TeachersAndFacilities';
 import { NewsAndFaq } from './components/NewsAndFaq';
 import { TuitionAndContact } from './components/TuitionAndContact';
-import { AdminModal } from './components/AdminModal';
 import { SchoolLogo } from './components/SchoolLogo';
+import { AdminRouter } from './pages/admin/AdminRouter';
 import { type Lang, TRANSLATIONS, validateTranslations } from './data/translations';
 import {
-  type ApplicationRecord,
-  type ApplicationStatus,
   type NewsRecord,
   type GalleryRecord,
-  fetchApplications,
-  updateApplicationStatus,
-  deleteApplication,
   fetchNews,
-  createNews,
-  updateNews,
-  deleteNews,
   fetchGallery,
-  createGalleryItem,
-  deleteGalleryItem,
 } from './services/schoolService';
-import { Lock } from 'lucide-react';
 
 export const App: React.FC = () => {
+  const [pathname, setPathname] = useState<string>(() => window.location.pathname);
   const [activeSection, setActiveSection] = useState('hero');
   const [selectedGrade, setSelectedGrade] = useState('1–4');
-  const [adminOpen, setAdminOpen] = useState(false);
 
   const [theme, setTheme] = useState<SchoolTheme>(() => {
     return (localStorage.getItem('mashrab_theme') as SchoolTheme) || 'navy';
@@ -40,30 +29,47 @@ export const App: React.FC = () => {
     return (localStorage.getItem('mashrab_lang') as Lang) || 'uz';
   });
 
-  const [applications, setApplications] = useState<ApplicationRecord[]>([]);
   const [customNews, setCustomNews] = useState<NewsRecord[]>([]);
   const [customGallery, setCustomGallery] = useState<GalleryRecord[]>([]);
 
-  const loadAllData = useCallback(async () => {
-    const [apps, news, gallery] = await Promise.all([
-      fetchApplications(),
-      fetchNews(),
-      fetchGallery(),
-    ]);
-    setApplications(apps);
-    setCustomNews(news);
-    setCustomGallery(gallery);
+  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
+
+  const navigateUrl = useCallback((path: string) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+      setPathname(path);
+      window.scrollTo({ top: 0 });
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const loadPublicData = useCallback(async () => {
+    try {
+      const [news, gallery] = await Promise.all([fetchNews(), fetchGallery()]);
+      setCustomNews(news);
+      setCustomGallery(gallery);
+    } catch {
+      // Supabase ulanmaganda ommaviy sahifa crash bo'lmaydi
+    }
   }, []);
 
   useEffect(() => {
     validateTranslations();
-    loadAllData();
-  }, [loadAllData]);
+    if (!isAdminRoute) {
+      loadPublicData();
+    }
+  }, [isAdminRoute, loadPublicData]);
 
   useEffect(() => {
+    if (isAdminRoute) return;
     document.documentElement.lang = lang;
     document.title = TRANSLATIONS[lang].documentTitle;
-  }, [lang]);
+  }, [lang, isAdminRoute]);
 
   const handleChangeTheme = (next: SchoolTheme) => {
     setTheme(next);
@@ -75,49 +81,8 @@ export const App: React.FC = () => {
     localStorage.setItem('mashrab_lang', next);
   };
 
-  const handleApplicationSubmitted = (record: ApplicationRecord) => {
-    setApplications((prev) => [record, ...prev]);
-  };
-
-  const handleUpdateAppStatus = async (id: string, status: ApplicationStatus) => {
-    await updateApplicationStatus(id, status);
-    setApplications((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
-  };
-
-  const handleDeleteApp = async (id: string) => {
-    await deleteApplication(id);
-    setApplications((prev) => prev.filter((a) => a.id !== id));
-  };
-
-  const handleAddNews = async (payload: Omit<NewsRecord, 'id' | 'created_at'>) => {
-    const created = await createNews(payload);
-    setCustomNews((prev) => [created, ...prev]);
-  };
-
-  const handleUpdateNews = async (
-    id: string,
-    patch: Partial<Omit<NewsRecord, 'id' | 'created_at'>>
-  ) => {
-    await updateNews(id, patch);
-    setCustomNews((prev) => prev.map((n) => (n.id === id ? { ...n, ...patch } : n)));
-  };
-
-  const handleDeleteNews = async (id: string) => {
-    await deleteNews(id);
-    setCustomNews((prev) => prev.filter((n) => n.id !== id));
-  };
-
-  const handleAddGallery = async (payload: Omit<GalleryRecord, 'id' | 'created_at'>) => {
-    const created = await createGalleryItem(payload);
-    setCustomGallery((prev) => [created, ...prev]);
-  };
-
-  const handleDeleteGallery = async (id: string) => {
-    await deleteGalleryItem(id);
-    setCustomGallery((prev) => prev.filter((g) => g.id !== id));
-  };
-
   useEffect(() => {
+    if (isAdminRoute) return;
     const ids = ['hero', 'about', 'programs', 'achievements', 'teachers', 'tuition', 'contact'];
     const onScroll = () => {
       const y = window.scrollY + 200;
@@ -131,7 +96,11 @@ export const App: React.FC = () => {
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [isAdminRoute]);
+
+  if (isAdminRoute) {
+    return <AdminRouter pathname={pathname} onNavigateUrl={navigateUrl} />;
+  }
 
   const handleNavigate = (id: string) => {
     setActiveSection(id);
@@ -176,7 +145,7 @@ export const App: React.FC = () => {
           lang={lang}
           selectedGrade={selectedGrade}
           onSelectGrade={setSelectedGrade}
-          onApplicationSubmitted={handleApplicationSubmitted}
+          onApplicationSubmitted={() => {}}
         />
       </main>
 
@@ -196,14 +165,6 @@ export const App: React.FC = () => {
             <button type="button" onClick={() => handleNavigate('programs')} className="hover:text-white">{t.nav.programs}</button>
             <button type="button" onClick={() => handleNavigate('tuition')} className="hover:text-white">{t.nav.tuition}</button>
             <button type="button" onClick={() => handleNavigate('contact')} className="hover:text-white">{t.nav.contact}</button>
-            <button
-              type="button"
-              onClick={() => setAdminOpen(true)}
-              className="inline-flex items-center gap-1 text-amber-400 hover:text-amber-300"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              <span>{t.footer.adminBtn}</span>
-            </button>
           </div>
 
           <div className="text-xs text-slate-400 text-center md:text-right">
@@ -211,23 +172,6 @@ export const App: React.FC = () => {
           </div>
         </div>
       </footer>
-
-      <AdminModal
-        open={adminOpen}
-        onClose={() => setAdminOpen(false)}
-        applications={applications}
-        newsItems={customNews}
-        galleryItems={customGallery}
-        onRefreshData={loadAllData}
-        onUpdateAppStatus={handleUpdateAppStatus}
-        onDeleteApp={handleDeleteApp}
-        onAddNews={handleAddNews}
-        onUpdateNews={handleUpdateNews}
-        onDeleteNews={handleDeleteNews}
-        onAddGallery={handleAddGallery}
-        onDeleteGallery={handleDeleteGallery}
-        lang={lang}
-      />
     </div>
   );
 };
