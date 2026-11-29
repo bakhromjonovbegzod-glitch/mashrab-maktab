@@ -3,55 +3,63 @@
 @layer base {
   :root,
   [data-theme="navy"] {
-    --hero-from: #0B132B;
-    --hero-mid: #1C2541;
-    --hero-to: #1E3A8A;
+    --hero-from: #070D1F;
+    --hero-mid: #0B132B;
+    --hero-to: #132147;
     --accent: #F59E0B;
     --accent-hover: #D97706;
-    --page-bg: #F8FAFC;
-    --card-bg: #FFFFFF;
-    --border-color: #E2E8F0;
-    --text-main: #0F172A;
-    --text-muted: #475569;
+    --page-bg: #080F23;
+    --section-alt: #0B132B;
+    --card-bg: #111B36;
+    --input-bg: #070D1F;
+    --border-color: rgba(148, 163, 184, 0.16);
+    --text-main: #F8FAFC;
+    --text-muted: #CBD5E1;
   }
 
   [data-theme="emerald"] {
-    --hero-from: #022C22;
-    --hero-mid: #064E3B;
-    --hero-to: #047857;
+    --hero-from: #022019;
+    --hero-mid: #04392C;
+    --hero-to: #064E3B;
     --accent: #F59E0B;
     --accent-hover: #D97706;
-    --page-bg: #F8FAFC;
-    --card-bg: #FFFFFF;
-    --border-color: #D1FAE5;
-    --text-main: #064E3B;
-    --text-muted: #475569;
+    --page-bg: #03261D;
+    --section-alt: #053327;
+    --card-bg: #084233;
+    --input-bg: #022019;
+    --border-color: rgba(167, 243, 208, 0.16);
+    --text-main: #F8FAFC;
+    --text-muted: #D1FAE5;
   }
 
   [data-theme="royal"] {
-    --hero-from: #0F172A;
-    --hero-mid: #1E3A8A;
-    --hero-to: #2563EB;
+    --hero-from: #09132E;
+    --hero-mid: #102152;
+    --hero-to: #1E3A8A;
     --accent: #0EA5E9;
     --accent-hover: #0284C7;
-    --page-bg: #F8FAFC;
-    --card-bg: #FFFFFF;
-    --border-color: #DBEAFE;
-    --text-main: #0F172A;
-    --text-muted: #475569;
+    --page-bg: #0A1636;
+    --section-alt: #0E1D47;
+    --card-bg: #15285C;
+    --input-bg: #081129;
+    --border-color: rgba(147, 197, 253, 0.18);
+    --text-main: #F8FAFC;
+    --text-muted: #DBEAFE;
   }
 
   [data-theme="dark"] {
     --hero-from: #05070B;
-    --hero-mid: #0B132B;
+    --hero-mid: #090D16;
     --hero-to: #111827;
     --accent: #F59E0B;
     --accent-hover: #D97706;
-    --page-bg: #0B101D;
+    --page-bg: #060911;
+    --section-alt: #0A0F1C;
     --card-bg: #111827;
-    --border-color: #1F2937;
+    --input-bg: #05070B;
+    --border-color: rgba(255, 255, 255, 0.1);
     --text-main: #F8FAFC;
-    --text-muted: #94A3B8;
+    --text-muted: #CBD5E1;
   }
 
   html {
@@ -60,8 +68,8 @@
 
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: #080F23;
+    color: #F8FAFC;
     overflow-x: hidden;
   }
 }
@@ -69,12 +77,14 @@
 .school-card {
   background: var(--card-bg);
   border: 1px solid var(--border-color);
+  color: var(--text-main);
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .school-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.35);
+  border-color: rgba(245, 158, 11, 0.45);
 }
 
 .navy-gradient {
@@ -88,46 +98,40 @@
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+.theme-section {
+  background-color: var(--page-bg);
+  color: var(--text-main);
+  border-color: var(--border-color);
+  transition: background-color 0.3s ease;
+}
+
+.theme-section-alt {
+  background-color: var(--section-alt);
+  color: var(--text-main);
+  border-color: var(--border-color);
+  transition: background-color 0.3s ease;
+}
+
+.theme-card-surface {
+  background-color: var(--card-bg);
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+.theme-input {
+  background-color: var(--input-bg);
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+.theme-muted {
+  color: var(--text-muted);
+}
+
 .theme-accent-btn {
   background-color: var(--accent);
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 .theme-accent-btn:hover {
   background-color: var(--accent-hover);
-}
-
-/* Dark theme overrides for light sections */
-[data-theme="dark"] section.bg-\[\#F8FAFC\],
-[data-theme="dark"] section.bg-white {
-  background-color: #0B101D !important;
-  color: #F8FAFC !important;
-  border-color: #1F2937 !important;
-}
-
-[data-theme="dark"] .bg-white {
-  background-color: #111827 !important;
-  border-color: #1F2937 !important;
-}
-
-[data-theme="dark"] .bg-slate-50 {
-  background-color: #0F172A !important;
-  border-color: #1F2937 !important;
-}
-
-[data-theme="dark"] .text-\[\#0B132B\],
-[data-theme="dark"] .text-slate-700,
-[data-theme="dark"] .text-slate-600 {
-  color: #E2E8F0 !important;
-}
-
-[data-theme="dark"] .text-slate-500 {
-  color: #94A3B8 !important;
-}
-
-[data-theme="dark"] input,
-[data-theme="dark"] select,
-[data-theme="dark"] textarea {
-  background-color: #0B101D !important;
-  border-color: #334155 !important;
-  color: #F8FAFC !important;
 }

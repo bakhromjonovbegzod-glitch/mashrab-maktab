@@ -15,14 +15,14 @@ export const ProgramsSection: React.FC<ProgramsSectionProps> = ({ onSelectGrade,
   const current = stages.find((s) => s.id === activeId) || stages[0];
 
   return (
-    <section id="programs" className="py-20 lg:py-24 bg-[#F8FAFC]">
+    <section id="programs" className="py-20 lg:py-24 theme-section-alt border-b">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <span className="inline-block px-3.5 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wider mb-3">
+          <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
             {t.badge}
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B132B]">{t.title}</h2>
-          <p className="mt-3 text-slate-600 text-sm sm:text-base">{t.subtitle}</p>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-white">{t.title}</h2>
+          <p className="mt-3 theme-muted text-sm sm:text-base">{t.subtitle}</p>
         </div>
 
         <div className="flex flex-wrap justify-center gap-3 mb-10">
@@ -33,8 +33,8 @@ export const ProgramsSection: React.FC<ProgramsSectionProps> = ({ onSelectGrade,
               onClick={() => setActiveId(stage.id)}
               className={`px-5 py-3 rounded-2xl text-sm font-bold transition-all border ${
                 activeId === stage.id
-                  ? 'bg-[#0B132B] text-white border-[#0B132B] shadow-md'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300'
+                  ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md'
+                  : 'theme-card-surface text-slate-200 hover:border-amber-400/50'
               }`}
             >
               {stage.badge} ({stage.grades})
@@ -42,7 +42,7 @@ export const ProgramsSection: React.FC<ProgramsSectionProps> = ({ onSelectGrade,
           ))}
         </div>
 
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="theme-card-surface rounded-3xl border shadow-xl overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
             <div className="lg:col-span-5 h-72 lg:h-[440px]">
               <img src={current.image} alt={current.title} className="w-full h-full object-cover" />
@@ -50,30 +50,30 @@ export const ProgramsSection: React.FC<ProgramsSectionProps> = ({ onSelectGrade,
 
             <div className="lg:col-span-7 p-6 sm:p-10 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="px-3 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">
+                <span className="px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold">
                   {current.grades}
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-                  <Clock className="w-4 h-4 text-blue-600" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold theme-muted">
+                  <Clock className="w-4 h-4 text-amber-400" />
                   {current.schedule}
                 </span>
               </div>
 
               <div>
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0B132B]">{current.title}</h3>
-                <p className="mt-2.5 text-slate-600 text-sm sm:text-base leading-relaxed">{current.description}</p>
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-white">{current.title}</h3>
+                <p className="mt-2.5 theme-muted text-sm sm:text-base leading-relaxed">{current.description}</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-blue-700 mb-3 flex items-center gap-1.5">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-amber-400 mb-3 flex items-center gap-1.5">
                     <BookOpen className="w-4 h-4" />
                     {t.subjectsTitle}
                   </h4>
                   <ul className="space-y-2">
                     {current.subjects.map((sub, i) => (
-                      <li key={i} className="text-sm text-slate-700 flex items-start gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 shrink-0" />
+                      <li key={i} className="text-sm text-slate-200 flex items-start gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-2 shrink-0" />
                         <span>{sub}</span>
                       </li>
                     ))}
@@ -81,13 +81,13 @@ export const ProgramsSection: React.FC<ProgramsSectionProps> = ({ onSelectGrade,
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-3">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">
                     {t.outcomesTitle}
                   </h4>
                   <ul className="space-y-2.5">
                     {current.outcomes.map((out, i) => (
-                      <li key={i} className="text-sm text-slate-700 flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <li key={i} className="text-sm text-slate-200 flex items-start gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                         <span>{out}</span>
                       </li>
                     ))}
@@ -95,11 +95,11 @@ export const ProgramsSection: React.FC<ProgramsSectionProps> = ({ onSelectGrade,
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-100">
+              <div className="pt-4 border-t border-white/10">
                 <button
                   type="button"
                   onClick={() => onSelectGrade(current.grades)}
-                  className="px-6 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
+                  className="px-6 py-3 rounded-xl theme-accent-btn text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
                 >
                   <span>{current.grades} {t.applyBtn}</span>
                   <ArrowRight className="w-4 h-4" />

@@ -15,30 +15,30 @@ export const AboutAndAchievements: React.FC<AboutAndAchievementsProps> = ({ lang
   return (
     <>
       {/* Maktab haqida va Nega biz? */}
-      <section id="about" className="py-20 bg-white border-b border-slate-200">
+      <section id="about" className="py-20 theme-section border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-12">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wider mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
               <Sparkles className="w-3.5 h-3.5" />
               {tAbout.badge}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B132B]">{tAbout.title}</h2>
-            <p className="mt-3 text-slate-600 text-sm sm:text-base leading-relaxed">{tAbout.desc}</p>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white">{tAbout.title}</h2>
+            <p className="mt-3 theme-muted text-sm sm:text-base leading-relaxed">{tAbout.desc}</p>
           </div>
 
-          <h3 className="text-lg font-extrabold text-[#0B132B] mb-6">{tAbout.whyTitle}</h3>
+          <h3 className="text-lg font-extrabold text-white mb-6">{tAbout.whyTitle}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {data.whyUs.map((item, idx) => (
               <div key={idx} className="school-card rounded-2xl p-6 flex flex-col justify-between">
                 <div>
-                  <span className="inline-block px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-3">
+                  <span className="inline-block px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/25 text-[11px] font-bold uppercase tracking-wider mb-3">
                     {item.tag}
                   </span>
-                  <h4 className="text-base font-extrabold text-[#0B132B]">{item.title}</h4>
-                  <p className="text-sm text-slate-600 mt-2 leading-relaxed">{item.desc}</p>
+                  <h4 className="text-base font-extrabold text-white">{item.title}</h4>
+                  <p className="text-sm theme-muted mt-2 leading-relaxed">{item.desc}</p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs font-bold text-emerald-700">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                   <span>{tAbout.standardTag}</span>
                 </div>
               </div>
@@ -48,7 +48,7 @@ export const AboutAndAchievements: React.FC<AboutAndAchievementsProps> = ({ lang
       </section>
 
       {/* Natijalar va Yutuqlar bloki */}
-      <section id="achievements" className="py-20 navy-gradient text-white">
+      <section id="achievements" className="py-20 navy-gradient text-white border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">

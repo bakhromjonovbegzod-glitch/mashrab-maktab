@@ -47,13 +47,11 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Bot honeypot check
     if (form.website.trim() !== '') {
       setSubmitted(true);
       return;
     }
 
-    // 60s client-side rate-limit cooldown + bir xil arizani qayta yuborishdan himoya
     const lastTs = Number(localStorage.getItem('mashrab_last_submit') || '0');
     const currentSignature = `${form.phone.trim()}|${form.grade}|${form.parentName.trim().toLowerCase()}`;
     const lastSignature = localStorage.getItem('mashrab_last_payload');
@@ -86,14 +84,14 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
 
   return (
     <>
-      <section id="tuition" className="py-20 bg-[#F8FAFC] border-t border-slate-200">
+      <section id="tuition" className="py-20 theme-section-alt border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14">
-            <span className="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-3">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
               {tT.badge}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B132B]">{tT.title}</h2>
-            <p className="mt-3 text-slate-600 text-sm sm:text-base">{tT.subtitle}</p>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white">{tT.title}</h2>
+            <p className="mt-3 theme-muted text-sm sm:text-base">{tT.subtitle}</p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -102,25 +100,25 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                 key={plan.id}
                 className={`rounded-3xl p-8 flex flex-col justify-between transition-all ${
                   plan.popular
-                    ? 'bg-[#0B132B] text-white shadow-xl border-2 border-amber-400 relative'
-                    : 'bg-white text-[#0F172A] border border-slate-200 shadow-sm'
+                    ? 'navy-gradient text-white shadow-2xl border-2 border-amber-400 relative'
+                    : 'school-card'
                 }`}
               >
                 {plan.popular && (
-                  <span className="absolute -top-3.5 right-6 px-3.5 py-1 rounded-full bg-amber-500 text-white text-[11px] font-bold uppercase tracking-wider">
+                  <span className="absolute -top-3.5 right-6 px-3.5 py-1 rounded-full bg-amber-500 text-slate-950 text-[11px] font-extrabold uppercase tracking-wider">
                     {tT.popularBadge}
                   </span>
                 )}
 
                 <div>
-                  <div className={`text-xs font-bold uppercase tracking-wider ${plan.popular ? 'text-amber-400' : 'text-blue-700'}`}>
+                  <div className="text-xs font-bold uppercase tracking-wider text-amber-400">
                     {plan.grades}
                   </div>
-                  <h3 className="text-2xl font-extrabold mt-1">{plan.title}</h3>
+                  <h3 className="text-2xl font-extrabold mt-1 text-white">{plan.title}</h3>
 
-                  <div className="mt-5 pb-6 border-b border-current/10 flex items-baseline gap-1.5">
-                    <span className="text-3xl sm:text-4xl font-black">{plan.price}</span>
-                    <span className={`text-xs font-medium ${plan.popular ? 'text-slate-300' : 'text-slate-500'}`}>
+                  <div className="mt-5 pb-6 border-b border-white/10 flex items-baseline gap-1.5">
+                    <span className="text-3xl sm:text-4xl font-black text-white">{plan.price}</span>
+                    <span className="text-xs font-medium text-slate-300">
                       {plan.period}
                     </span>
                   </div>
@@ -128,8 +126,8 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                   <ul className="mt-6 space-y-3">
                     {plan.features.map((feat, i) => (
                       <li key={i} className="flex items-start gap-2.5 text-sm">
-                        <Check className={`w-4 h-4 shrink-0 mt-0.5 ${plan.popular ? 'text-amber-400' : 'text-emerald-600'}`} />
-                        <span className={plan.popular ? 'text-slate-200' : 'text-slate-700'}>{feat}</span>
+                        <Check className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
+                        <span className="text-slate-200">{feat}</span>
                       </li>
                     ))}
                   </ul>
@@ -141,9 +139,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                     onSelectGrade(plan.grades);
                     document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className={`mt-8 w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors ${
-                    plan.popular ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-[#0B132B] hover:bg-blue-800 text-white'
-                  }`}
+                  className="mt-8 w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors theme-accent-btn text-white"
                 >
                   {tT.applyBtn}
                 </button>
@@ -151,7 +147,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
             ))}
           </div>
 
-          <div className="mt-10 rounded-2xl navy-gradient text-white p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="mt-10 rounded-2xl navy-gradient border border-white/15 text-white p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 shrink-0">
                 <Award className="w-6 h-6" />
@@ -173,41 +169,41 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
         </div>
       </section>
 
-      <section id="contact" className="py-20 bg-white border-t border-slate-200">
+      <section id="contact" className="py-20 theme-section border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-5">
-              <span className="inline-block px-3.5 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wider">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
                 {tC.badge}
               </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B132B]">{tC.title}</h2>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">{tC.subtitle}</p>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-white">{tC.title}</h2>
+              <p className="text-sm sm:text-base theme-muted leading-relaxed">{tC.subtitle}</p>
 
               <div className="space-y-3 pt-1">
                 <a
                   href="tel:+998901234567"
-                  className="flex items-center gap-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-400 transition-colors"
+                  className="flex items-center gap-3.5 p-4 rounded-2xl theme-card-surface border hover:border-amber-400/50 transition-colors"
                 >
-                  <Phone className="w-5 h-5 text-blue-700 shrink-0" />
+                  <Phone className="w-5 h-5 text-amber-400 shrink-0" />
                   <div>
-                    <div className="text-xs text-slate-500 font-semibold">{tC.callLabel}</div>
-                    <div className="text-base font-extrabold text-[#0B132B]">+998 90 123 45 67</div>
+                    <div className="text-xs theme-muted font-semibold">{tC.callLabel}</div>
+                    <div className="text-base font-extrabold text-white">+998 90 123 45 67</div>
                   </div>
                 </a>
 
-                <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                  <Clock className="w-5 h-5 text-amber-600 shrink-0" />
+                <div className="flex items-center gap-3.5 p-4 rounded-2xl theme-card-surface border">
+                  <Clock className="w-5 h-5 text-amber-400 shrink-0" />
                   <div>
-                    <div className="text-xs text-slate-500 font-semibold">{tC.hoursLabel}</div>
-                    <div className="text-sm font-bold text-[#0B132B]">{tC.hoursVal}</div>
+                    <div className="text-xs theme-muted font-semibold">{tC.hoursLabel}</div>
+                    <div className="text-sm font-bold text-white">{tC.hoursVal}</div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                  <MapPin className="w-5 h-5 text-blue-700 shrink-0" />
+                <div className="flex items-center gap-3.5 p-4 rounded-2xl theme-card-surface border">
+                  <MapPin className="w-5 h-5 text-amber-400 shrink-0" />
                   <div>
-                    <div className="text-xs text-slate-500 font-semibold">{tC.addressLabel}</div>
-                    <div className="text-sm font-bold text-[#0B132B]">{tC.addressVal}</div>
+                    <div className="text-xs theme-muted font-semibold">{tC.addressLabel}</div>
+                    <div className="text-sm font-bold text-white">{tC.addressVal}</div>
                   </div>
                 </div>
               </div>
@@ -231,7 +227,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                 </a>
               </div>
 
-              <div className="rounded-2xl overflow-hidden border border-slate-200 h-48 bg-slate-100">
+              <div className="rounded-2xl overflow-hidden border border-white/15 h-48 bg-slate-900">
                 <iframe
                   title={tC.mapTitle}
                   src="https://maps.google.com/maps?q=Namangan%20Boborahim%20Mashrab&t=&z=13&ie=UTF8&iwloc=&output=embed"
@@ -242,27 +238,26 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
             </div>
 
             <div className="lg:col-span-7">
-              <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6 sm:p-10">
+              <div className="theme-card-surface border rounded-3xl p-6 sm:p-10">
                 {submitted ? (
                   <div className="py-10 text-center space-y-4">
-                    <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+                    <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
                       <CheckCircle2 className="w-9 h-9" />
                     </div>
-                    <h3 className="text-2xl font-extrabold text-[#0B132B]">{tC.successTitle}</h3>
-                    <p className="text-sm text-slate-600 max-w-md mx-auto">
-                      {tC.successDesc1} <strong>{form.parentName}</strong>! {tC.successDesc2} <strong>{form.phone}</strong> {tC.successDesc3}
+                    <h3 className="text-2xl font-extrabold text-white">{tC.successTitle}</h3>
+                    <p className="text-sm theme-muted max-w-md mx-auto">
+                      {tC.successDesc1} <strong className="text-white">{form.parentName}</strong>! {tC.successDesc2} <strong className="text-white">{form.phone}</strong> {tC.successDesc3}
                     </p>
                     <button
                       type="button"
                       onClick={() => setSubmitted(false)}
-                      className="px-6 py-2.5 rounded-xl bg-[#0B132B] text-white text-xs font-bold uppercase"
+                      className="px-6 py-2.5 rounded-xl theme-accent-btn text-white text-xs font-bold uppercase"
                     >
                       {tC.againBtn}
                     </button>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-5">
-                    {/* Yashirin anti-spam honeypot maydoni */}
                     <input
                       type="text"
                       name="website"
@@ -274,54 +269,54 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                       className="hidden"
                     />
                     <div>
-                      <h3 className="text-xl font-extrabold text-[#0B132B]">{tC.formTitle}</h3>
-                      <p className="text-xs text-slate-500 mt-1">{tC.formSubtitle}</p>
+                      <h3 className="text-xl font-extrabold text-white">{tC.formTitle}</h3>
+                      <p className="text-xs theme-muted mt-1">{tC.formSubtitle}</p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">{tC.nameLabel}</label>
+                        <label className="block text-xs font-bold text-slate-200 mb-1.5">{tC.nameLabel}</label>
                         <input
                           type="text"
                           required
                           value={form.parentName}
                           onChange={(e) => setForm({ ...form, parentName: e.target.value })}
                           placeholder={tC.namePlaceholder}
-                          className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 text-sm outline-none"
+                          className="w-full px-4 py-3 rounded-xl theme-input border focus:border-amber-500 text-sm outline-none placeholder-slate-500"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">{tC.studentNameLabel}</label>
+                        <label className="block text-xs font-bold text-slate-200 mb-1.5">{tC.studentNameLabel}</label>
                         <input
                           type="text"
                           value={form.studentName}
                           onChange={(e) => setForm({ ...form, studentName: e.target.value })}
                           placeholder={tC.studentNamePlaceholder}
-                          className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 text-sm outline-none"
+                          className="w-full px-4 py-3 rounded-xl theme-input border focus:border-amber-500 text-sm outline-none placeholder-slate-500"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">{tC.phoneLabel}</label>
+                        <label className="block text-xs font-bold text-slate-200 mb-1.5">{tC.phoneLabel}</label>
                         <input
                           type="tel"
                           required
                           value={form.phone}
                           onChange={(e) => setForm({ ...form, phone: e.target.value })}
                           placeholder="+998 90 123 45 67"
-                          className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 text-sm outline-none"
+                          className="w-full px-4 py-3 rounded-xl theme-input border focus:border-amber-500 text-sm outline-none placeholder-slate-500"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">{tC.gradeLabel}</label>
+                        <label className="block text-xs font-bold text-slate-200 mb-1.5">{tC.gradeLabel}</label>
                         <select
                           value={form.grade}
                           onChange={(e) => setForm({ ...form, grade: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 focus:border-blue-600 text-sm outline-none"
+                          className="w-full px-4 py-3 rounded-xl theme-input border focus:border-amber-500 text-sm outline-none"
                         >
                           <option value="1–4">{tC.gradeOpt1}</option>
                           <option value="5–9">{tC.gradeOpt2}</option>
@@ -331,18 +326,18 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1.5">{tC.noteLabel}</label>
+                      <label className="block text-xs font-bold text-slate-200 mb-1.5">{tC.noteLabel}</label>
                       <textarea
                         rows={3}
                         value={form.note}
                         onChange={(e) => setForm({ ...form, note: e.target.value })}
                         placeholder={tC.notePlaceholder}
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 text-sm outline-none resize-none"
+                        className="w-full px-4 py-3 rounded-xl theme-input border focus:border-amber-500 text-sm outline-none resize-none placeholder-slate-500"
                       />
                     </div>
 
                     {submitError && (
-                      <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                      <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
                         {submitError}
                       </div>
                     )}
