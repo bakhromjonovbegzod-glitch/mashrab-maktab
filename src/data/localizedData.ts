@@ -167,7 +167,7 @@ export function getLocalizedData(lang: Lang) {
           name: 'Жавохирбек Рахимов',
           role: 'IT, программирование и робототехника',
           experience: '7 лет опыта',
-          achievement: 'Senior Software Engineer & IT-ментор',
+          achievement: 'Старший разработчик и IT-ментор',
         },
         {
           ...TEACHERS[3],

@@ -36,6 +36,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   const t = TRANSLATIONS[lang];
 
   useEffect(() => {
+    if (!paletteOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPaletteOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [paletteOpen]);
+
+  useEffect(() => {
     const onScroll = () => {
       const isScrolled = window.scrollY > 30;
       setScrolled((prev) => (prev !== isScrolled ? isScrolled : prev));

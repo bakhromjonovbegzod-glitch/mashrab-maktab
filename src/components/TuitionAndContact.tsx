@@ -40,7 +40,12 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
 
   useEffect(() => {
     if (selectedGrade) {
-      setForm((prev) => ({ ...prev, grade: selectedGrade }));
+      const normalized = selectedGrade.includes('10')
+        ? '10–11'
+        : selectedGrade.includes('5')
+        ? '5–9'
+        : '1–4';
+      setForm((prev) => ({ ...prev, grade: normalized }));
     }
   }, [selectedGrade]);
 

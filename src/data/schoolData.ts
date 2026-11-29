@@ -173,7 +173,7 @@ export const TEACHERS: Teacher[] = [
     name: 'Javohirbek Rahimov',
     role: 'IT, Dasturlash va Robototexnika',
     experience: '7 yillik tajriba',
-    achievement: 'Senior Software Engineer & IT Mentor',
+    achievement: 'Katta dasturchi va IT mentor',
     image:
       'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80',
   },

@@ -45,6 +45,7 @@ export const TRANSLATIONS = {
       quickLocVal: 'Markaziy ta\'lim majmuasi',
       grantBadgeTitle: 'Iqtidorli o\'quvchilar uchun',
       grantBadgeDesc: '100% gacha Grant imkoniyati!',
+      heroImgAlt: 'Boborahim Mashrab maktabi o\'quvchilari',
     },
     about: {
       badge: 'Maktab haqida',
@@ -195,6 +196,7 @@ export const TRANSLATIONS = {
       quickLocVal: 'Центральный кампус',
       grantBadgeTitle: 'Для одарённых учеников',
       grantBadgeDesc: 'Гранты до 100% на обучение!',
+      heroImgAlt: 'Ученики частной школы Боборахим Машраб',
     },
     about: {
       badge: 'О школе',
@@ -345,6 +347,7 @@ export const TRANSLATIONS = {
       quickLocVal: 'Central Campus',
       grantBadgeTitle: 'For Talented Students',
       grantBadgeDesc: 'Up to 100% Merit Scholarships!',
+      heroImgAlt: 'Students at Boborahim Mashrab Private School',
     },
     about: {
       badge: 'About Us',

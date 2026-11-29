@@ -85,7 +85,7 @@ export const Hero: React.FC<HeroProps> = ({ onApply, onExplore, lang }) => {
                   <BookOpen className="w-3.5 h-3.5" />
                   <span>{h.quickFocusLabel}</span>
                 </div>
-                <div className="text-sm font-extrabold text-white mt-1 truncate" title={h.quickFocusVal}>
+                <div className="text-sm font-extrabold text-white mt-1 leading-snug">
                   {h.quickFocusVal}
                 </div>
               </div>
@@ -95,7 +95,7 @@ export const Hero: React.FC<HeroProps> = ({ onApply, onExplore, lang }) => {
                   <MapPin className="w-3.5 h-3.5" />
                   <span>{h.quickLocLabel}</span>
                 </div>
-                <div className="text-sm font-extrabold text-white mt-1 truncate">{h.quickLocVal}</div>
+                <div className="text-sm font-extrabold text-white mt-1 leading-snug">{h.quickLocVal}</div>
               </div>
             </div>
           </div>
@@ -105,7 +105,8 @@ export const Hero: React.FC<HeroProps> = ({ onApply, onExplore, lang }) => {
             <div className="relative rounded-3xl overflow-hidden border-4 border-white/15 shadow-2xl">
               <img
                 src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=80"
-                alt="Boborahim Mashrab maktabi o'quvchilari"
+                alt={h.heroImgAlt}
+                fetchPriority="high"
                 className="w-full h-[360px] sm:h-[430px] object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0B132B]/80 via-transparent to-transparent" />

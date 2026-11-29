@@ -26,6 +26,15 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   const [categoryKey, setCategoryKey] = useState<'catNews' | 'catOlympiad' | 'catEvent' | 'catAdmission'>('catNews');
   const [summary, setSummary] = useState('');
 
+  React.useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const t = TRANSLATIONS[lang].admin;
@@ -46,7 +55,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.title}
+      className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+    >
       <div className="bg-white text-slate-900 rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
         {/* Sarlavha */}
         <div className="px-6 py-4 bg-[#0B132B] text-white flex items-center justify-between">
