@@ -187,6 +187,13 @@ export const TRANSLATIONS = {
       rights: '© 2026 Boborahim Mashrab 1–11 Xususiy Maktabi. Barcha huquqlar himoyalangan.',
       adminBtn: 'Admin panel',
     },
+    hubTabs: {
+      about: 'Maktab va Yutuqlar',
+      programs: 'Dasturlar (1–11)',
+      teachers: 'Ustozlar va Sharoit',
+      tuition: 'To\'lov va Grant',
+      news: 'Yangiliklar va FAQ',
+    },
   },
   ru: {
     documentTitle: 'Частная школа Боборахим Машраб 1–11 — Качественное образование',
@@ -374,6 +381,13 @@ export const TRANSLATIONS = {
       rights: '© 2026 Частная школа Боборахим Машраб 1–11. Все права защищены.',
       adminBtn: 'Админ-панель',
     },
+    hubTabs: {
+      about: 'О школе и Успехи',
+      programs: 'Программы (1–11)',
+      teachers: 'Учителя и Условия',
+      tuition: 'Оплата и Гранты',
+      news: 'Новости и FAQ',
+    },
   },
   en: {
     documentTitle: 'Boborahim Mashrab 1–11 Private School — Quality Education & Bright Future',
@@ -560,6 +574,13 @@ export const TRANSLATIONS = {
     footer: {
       rights: '© 2026 Boborahim Mashrab 1–11 Private School. All rights reserved.',
       adminBtn: 'Admin Panel',
+    },
+    hubTabs: {
+      about: 'About & Results',
+      programs: 'Programs (1–11)',
+      teachers: 'Faculty & Campus',
+      tuition: 'Tuition & Grants',
+      news: 'News & FAQ',
     },
   },
 } as const;

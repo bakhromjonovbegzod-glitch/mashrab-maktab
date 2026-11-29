@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Navbar, type SchoolTheme } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { AboutAndAchievements } from './components/AboutAndAchievements';
-import { ProgramsSection } from './components/ProgramsSection';
-import { TeachersAndFacilities } from './components/TeachersAndFacilities';
-import { NewsAndFaq } from './components/NewsAndFaq';
+import { SchoolInfoHub, type HubTabId } from './components/SchoolInfoHub';
 import { TuitionAndContact } from './components/TuitionAndContact';
 import { SchoolLogo } from './components/SchoolLogo';
 import { AdminRouter } from './pages/admin/AdminRouter';
@@ -20,6 +17,7 @@ import {
 export const App: React.FC = () => {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname);
   const [activeSection, setActiveSection] = useState('hero');
+  const [activeHubTab, setActiveHubTab] = useState<HubTabId>('about');
   const [selectedGrade, setSelectedGrade] = useState('1–4');
 
   const [theme, setTheme] = useState<SchoolTheme>(() => {
@@ -82,29 +80,32 @@ export const App: React.FC = () => {
     localStorage.setItem('mashrab_lang', next);
   };
 
-  useEffect(() => {
-    if (isAdminRoute) return;
-    const ids = ['hero', 'about', 'programs', 'achievements', 'teachers', 'tuition', 'contact'];
-    const onScroll = () => {
-      const y = window.scrollY + 200;
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (el && y >= el.offsetTop && y < el.offsetTop + el.offsetHeight) {
-          setActiveSection((prev) => (prev !== id ? id : prev));
-          break;
-        }
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [isAdminRoute]);
-
   if (isAdminRoute) {
     return <AdminRouter pathname={pathname} onNavigateUrl={navigateUrl} />;
   }
 
   const handleNavigate = (id: string) => {
     setActiveSection(id);
+    if (id === 'about' || id === 'achievements') {
+      setActiveHubTab('about');
+      document.getElementById('school-hub')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (id === 'programs') {
+      setActiveHubTab('programs');
+      document.getElementById('school-hub')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (id === 'teachers') {
+      setActiveHubTab('teachers');
+      document.getElementById('school-hub')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (id === 'tuition') {
+      setActiveHubTab('tuition');
+      document.getElementById('school-hub')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -128,22 +129,25 @@ export const App: React.FC = () => {
           lang={lang}
         />
 
-        <AboutAndAchievements lang={lang} />
-
-        <ProgramsSection
-          lang={lang}
-          onSelectGrade={(grade) => {
-            setSelectedGrade(grade);
-            handleNavigate('contact');
+        {/* Barcha maktab ma'lumotlari bitta ixcham Tab bo'limida */}
+        <SchoolInfoHub
+          activeTab={activeHubTab}
+          onChangeTab={(tab) => {
+            setActiveHubTab(tab);
+            document.getElementById('school-hub')?.scrollIntoView({ behavior: 'smooth' });
           }}
+          lang={lang}
+          customGallery={customGallery}
+          customNews={customNews}
+          selectedGrade={selectedGrade}
+          onSelectGrade={setSelectedGrade}
+          onGoToContact={() => handleNavigate('contact')}
         />
 
-        <TeachersAndFacilities lang={lang} customGallery={customGallery} />
-
-        <NewsAndFaq customNews={customNews} lang={lang} />
-
+        {/* Qabul va Manzil */}
         <TuitionAndContact
           lang={lang}
+          mode="contact-only"
           selectedGrade={selectedGrade}
           onSelectGrade={setSelectedGrade}
           onApplicationSubmitted={() => {}}

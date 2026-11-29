@@ -10,6 +10,7 @@ interface TuitionAndContactProps {
   onSelectGrade: (grade: string) => void;
   onApplicationSubmitted: (app: ApplicationRecord) => void;
   lang: Lang;
+  mode?: 'full' | 'tuition-only' | 'contact-only';
 }
 
 export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
@@ -17,6 +18,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
   onSelectGrade,
   onApplicationSubmitted,
   lang,
+  mode = 'full',
 }) => {
   const [form, setForm] = useState({
     parentName: '',
@@ -84,6 +86,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
 
   return (
     <>
+      {mode !== 'contact-only' && (
       <section id="tuition" className="py-14 sm:py-20 theme-section-alt border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14">
@@ -168,7 +171,9 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
           </div>
         </div>
       </section>
+      )}
 
+      {mode !== 'tuition-only' && (
       <section id="contact" className="py-14 sm:py-20 theme-section border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -357,6 +362,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
           </div>
         </div>
       </section>
+      )}
     </>
   );
 };
