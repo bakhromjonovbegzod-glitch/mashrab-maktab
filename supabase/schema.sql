@@ -32,6 +32,10 @@ AS $$
   );
 $$;
 
+-- Keraksiz PUBLIC / anon EXECUTE huquqlarini bekor qilish
+REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
+
 -- Faqat adminlar o'z admin yozuvini ko'ra oladi
 CREATE POLICY "Admins can view admin_users"
   ON public.admin_users
@@ -45,6 +49,7 @@ CREATE POLICY "Admins can view admin_users"
 CREATE OR REPLACE FUNCTION public.set_updated_at()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = public
 AS $$
 BEGIN
   NEW.updated_at = NOW();
@@ -57,12 +62,13 @@ $$;
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.applications (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  parent_name TEXT NOT NULL CHECK (char_length(trim(parent_name)) >= 2),
-  phone TEXT NOT NULL CHECK (char_length(trim(phone)) >= 7),
-  student_name TEXT NOT NULL DEFAULT '' ,
-  grade TEXT NOT NULL CHECK (char_length(trim(grade)) >= 1),
-  message TEXT DEFAULT '',
+  parent_name TEXT NOT NULL CHECK (char_length(trim(parent_name)) BETWEEN 2 AND 120),
+  phone TEXT NOT NULL CHECK (char_length(trim(phone)) BETWEEN 7 AND 30),
+  student_name TEXT NOT NULL DEFAULT '' CHECK (char_length(student_name) <= 120),
+  grade TEXT NOT NULL CHECK (char_length(trim(grade)) BETWEEN 1 AND 30),
+  message TEXT DEFAULT '' CHECK (char_length(COALESCE(message, '')) <= 1000),
   status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'reviewing', 'accepted', 'rejected')),
+  telegram_notified BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -78,15 +84,18 @@ CREATE TRIGGER trg_applications_updated_at
 
 ALTER TABLE public.applications ENABLE ROW LEVEL SECURITY;
 
--- Ommaviy foydalanuvchilar faqat yangi ariza yubora oladi (status faqat 'new')
+-- Ommaviy foydalanuvchilar faqat yangi ariza yubora oladi (status faqat 'new', telegram_notified faqat FALSE)
 CREATE POLICY "Public can submit applications"
   ON public.applications
   FOR INSERT
   TO anon, authenticated
   WITH CHECK (
     status = 'new'
-    AND char_length(trim(parent_name)) >= 2
-    AND char_length(trim(phone)) >= 7
+    AND telegram_notified = FALSE
+    AND char_length(trim(parent_name)) BETWEEN 2 AND 120
+    AND char_length(trim(phone)) BETWEEN 7 AND 30
+    AND char_length(trim(grade)) BETWEEN 1 AND 30
+    AND char_length(COALESCE(message, '')) <= 1000
   );
 
 -- Arizalarni ko'rish, statusini o'zgartirish va o'chirish faqat admin uchun

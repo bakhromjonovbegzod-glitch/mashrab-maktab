@@ -163,15 +163,12 @@ export async function submitApplication(input: {
     // Ariza bazaga muvaffaqiyatli saqlangandan keyingina Telegram bildirishnomasini yuborish.
     // Telegram ishlamay qolsa ham ariza saqlanib qoladi.
     try {
-      await supabase.functions.invoke('notify-telegram', {
-        body: {
-          parent_name: localRecord.parent_name,
-          phone: localRecord.phone,
-          student_name: localRecord.student_name,
-          grade: localRecord.grade,
-          message: localRecord.message,
-        },
-      });
+      const savedId = (data as ApplicationRecord | null)?.id;
+      if (savedId) {
+        await supabase.functions.invoke('notify-telegram', {
+          body: { application_id: savedId },
+        });
+      }
     } catch {
       // Telegram xatosi ariza saqlanishini to'xtatmaydi
     }

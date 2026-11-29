@@ -24,6 +24,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
     phone: '',
     grade: selectedGrade || '1–4',
     note: '',
+    website: '', // Anti-spam honeypot
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -46,6 +47,19 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Bot honeypot check
+    if (form.website.trim() !== '') {
+      setSubmitted(true);
+      return;
+    }
+
+    // 60s client-side rate-limit cooldown
+    const lastTs = Number(localStorage.getItem('mashrab_last_submit') || '0');
+    if (Date.now() - lastTs < 60_000) {
+      setSubmitError(tC.rateLimitError);
+      return;
+    }
+
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -56,6 +70,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
         grade: form.grade,
         message: form.note,
       });
+      localStorage.setItem('mashrab_last_submit', String(Date.now()));
       onApplicationSubmitted(res.record);
       setSubmitted(true);
       confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
@@ -244,6 +259,17 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-5">
+                    {/* Yashirin anti-spam honeypot maydoni */}
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      value={form.website}
+                      onChange={(e) => setForm({ ...form, website: e.target.value })}
+                      className="hidden"
+                    />
                     <div>
                       <h3 className="text-xl font-extrabold text-[#0B132B]">{tC.formTitle}</h3>
                       <p className="text-xs text-slate-500 mt-1">{tC.formSubtitle}</p>
