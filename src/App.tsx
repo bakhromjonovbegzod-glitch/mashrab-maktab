@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { Navbar, type SchoolTheme } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { HomeDirectory } from './components/HomeDirectory';
@@ -8,19 +8,39 @@ import { TeachersAndFacilities } from './components/TeachersAndFacilities';
 import { TuitionAndContact } from './components/TuitionAndContact';
 import { NewsAndFaq } from './components/NewsAndFaq';
 import { SchoolLogo } from './components/SchoolLogo';
-import { AdminRouter } from './pages/admin/AdminRouter';
 import { type Lang, TRANSLATIONS, validateTranslations } from './data/translations';
-import { PhoneCall, ArrowRight, ArrowLeft } from 'lucide-react';
+import { PhoneCall, ArrowRight, ArrowLeft, AlertTriangle } from 'lucide-react';
 import {
   type NewsRecord,
   type GalleryRecord,
   fetchNews,
   fetchGallery,
 } from './services/schoolService';
+import {
+  type TeacherRecord,
+  type FaqRecord,
+  type SchoolSettingsRecord,
+  DEFAULT_SCHOOL_SETTINGS,
+  fetchTeachers,
+  fetchFaqs,
+  fetchSchoolSettings,
+} from './services/cmsService';
 
-type PageId = 'hero' | 'about' | 'programs' | 'teachers' | 'tuition' | 'news' | 'contact';
+const AdminRouter = lazy(() =>
+  import('./pages/admin/AdminRouter').then((m) => ({ default: m.AdminRouter }))
+);
 
-const PAGE_ROUTES: Record<PageId, string> = {
+type PageId =
+  | 'hero'
+  | 'about'
+  | 'programs'
+  | 'teachers'
+  | 'tuition'
+  | 'news'
+  | 'contact'
+  | 'not-found';
+
+const PAGE_ROUTES: Record<Exclude<PageId, 'not-found'>, string> = {
   hero: '/',
   about: '/about',
   programs: '/programs',
@@ -32,11 +52,29 @@ const PAGE_ROUTES: Record<PageId, string> = {
 
 function getPageFromPathname(pathname: string): PageId {
   const clean = pathname.replace(/\/+$/, '') || '/';
-  const entry = (Object.entries(PAGE_ROUTES) as [PageId, string][]).find(
+  const entry = (Object.entries(PAGE_ROUTES) as [Exclude<PageId, 'not-found'>, string][]).find(
     ([, route]) => route === clean
   );
-  return entry ? entry[0] : 'hero';
+  return entry ? entry[0] : 'not-found';
 }
+
+const NOT_FOUND_COPY: Record<Lang, { title: string; desc: string; btn: string }> = {
+  uz: {
+    title: '404 — Sahifa topilmadi',
+    desc: 'Siz qidirayotgan sahifa mavjud emas yoki ko‘chirilgan.',
+    btn: 'Bosh sahifaga qaytish',
+  },
+  ru: {
+    title: '404 — Страница не найдена',
+    desc: 'Запрашиваемая страница не существует или была перемещена.',
+    btn: 'Вернуться на главную',
+  },
+  en: {
+    title: '404 — Page Not Found',
+    desc: 'The page you are looking for does not exist or has been moved.',
+    btn: 'Back to Home',
+  },
+};
 
 export const App: React.FC = () => {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname);
@@ -52,6 +90,9 @@ export const App: React.FC = () => {
 
   const [customNews, setCustomNews] = useState<NewsRecord[]>([]);
   const [customGallery, setCustomGallery] = useState<GalleryRecord[]>([]);
+  const [customTeachers, setCustomTeachers] = useState<TeacherRecord[]>([]);
+  const [customFaqs, setCustomFaqs] = useState<FaqRecord[]>([]);
+  const [schoolSettings, setSchoolSettings] = useState<SchoolSettingsRecord>(DEFAULT_SCHOOL_SETTINGS);
 
   const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
   const activePage = getPageFromPathname(pathname);
@@ -75,9 +116,18 @@ export const App: React.FC = () => {
 
   const loadPublicData = useCallback(async () => {
     try {
-      const [news, gallery] = await Promise.all([fetchNews(), fetchGallery()]);
+      const [news, gallery, teachers, faqs, settings] = await Promise.all([
+        fetchNews(),
+        fetchGallery(),
+        fetchTeachers(),
+        fetchFaqs(),
+        fetchSchoolSettings(),
+      ]);
       setCustomNews(news);
       setCustomGallery(gallery);
+      setCustomTeachers(teachers);
+      setCustomFaqs(faqs);
+      setSchoolSettings(settings);
     } catch {
       // Supabase ulanmaganda ommaviy sahifa crash bo'lmaydi
     }
@@ -93,8 +143,31 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (isAdminRoute) return;
     document.documentElement.lang = lang;
-    document.title = TRANSLATIONS[lang].documentTitle;
-  }, [lang, isAdminRoute]);
+
+    const t = TRANSLATIONS[lang];
+    const pageMeta: Record<PageId, { title: string; desc: string }> = {
+      hero: { title: t.documentTitle, desc: t.hero.subtitle },
+      about: { title: `${t.nav.about} — ${t.brandName}`, desc: t.about.desc },
+      programs: { title: `${t.nav.programs} — ${t.brandName}`, desc: t.programs.subtitle },
+      teachers: { title: `${t.nav.teachers} — ${t.brandName}`, desc: t.teachers.subtitle },
+      tuition: { title: `${t.nav.tuition} — ${t.brandName}`, desc: t.tuition.subtitle },
+      news: { title: `${t.hubTabs.news} — ${t.brandName}`, desc: t.news.badge },
+      contact: { title: `${t.nav.contact} — ${t.brandName}`, desc: t.contact.subtitle },
+      'not-found': { title: `${NOT_FOUND_COPY[lang].title} — ${t.brandName}`, desc: NOT_FOUND_COPY[lang].desc },
+    };
+
+    const meta = pageMeta[activePage];
+    document.title = meta.title;
+
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute('content', meta.desc);
+
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) {
+      const route = activePage === 'not-found' ? '/' : PAGE_ROUTES[activePage];
+      canonicalEl.setAttribute('href', `https://mashrab-maktab.vercel.app${route}`);
+    }
+  }, [lang, isAdminRoute, activePage]);
 
   const handleChangeTheme = (next: SchoolTheme) => {
     setTheme(next);
@@ -107,7 +180,17 @@ export const App: React.FC = () => {
   };
 
   if (isAdminRoute) {
-    return <AdminRouter pathname={pathname} onNavigateUrl={navigateUrl} />;
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[#070B14] text-slate-300 flex items-center justify-center text-sm font-semibold">
+            Yuklanmoqda...
+          </div>
+        }
+      >
+        <AdminRouter pathname={pathname} onNavigateUrl={navigateUrl} />
+      </Suspense>
+    );
   }
 
   const handleNavigate = (id: string) => {
@@ -115,13 +198,13 @@ export const App: React.FC = () => {
       navigateUrl(PAGE_ROUTES.about);
       return;
     }
-    const targetPage = (id in PAGE_ROUTES ? id : 'hero') as PageId;
+    const targetPage = (id in PAGE_ROUTES ? id : 'hero') as Exclude<PageId, 'not-found'>;
     navigateUrl(PAGE_ROUTES[targetPage]);
   };
 
   const t = TRANSLATIONS[lang];
 
-  const subPagePills: { id: Exclude<PageId, 'hero'>; label: string }[] = [
+  const subPagePills: { id: Exclude<PageId, 'hero' | 'not-found'>; label: string }[] = [
     { id: 'about', label: t.hubTabs.about },
     { id: 'programs', label: t.hubTabs.programs },
     { id: 'teachers', label: t.hubTabs.teachers },
@@ -129,6 +212,8 @@ export const App: React.FC = () => {
     { id: 'news', label: t.hubTabs.news },
     { id: 'contact', label: t.nav.contact },
   ];
+
+  const phoneHref = `tel:${(schoolSettings.phone || '+998901234567').replace(/\s+/g, '')}`;
 
   return (
     <div data-theme={theme} className="min-h-screen flex flex-col theme-page">
@@ -151,6 +236,26 @@ export const App: React.FC = () => {
             />
             <HomeDirectory lang={lang} onNavigatePage={handleNavigate} />
           </>
+        ) : activePage === 'not-found' ? (
+          <section className="pt-32 pb-20 px-4 text-center max-w-xl mx-auto">
+            <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-400/30 text-amber-400 flex items-center justify-center mx-auto mb-5">
+              <AlertTriangle className="w-8 h-8" />
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-black text-white mb-3">
+              {NOT_FOUND_COPY[lang].title}
+            </h1>
+            <p className="text-sm sm:text-base theme-muted mb-7">
+              {NOT_FOUND_COPY[lang].desc}
+            </p>
+            <button
+              type="button"
+              onClick={() => handleNavigate('hero')}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl theme-accent-btn text-white text-xs font-bold uppercase tracking-wider shadow-md"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>{NOT_FOUND_COPY[lang].btn}</span>
+            </button>
+          </section>
         ) : (
           <>
             {/* Alohida sahifa navigatsiya paneli */}
@@ -165,7 +270,7 @@ export const App: React.FC = () => {
                   <span>{t.pagesMenu.backHome}</span>
                 </button>
 
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
                   {subPagePills.map((pill) => {
                     const isActive = activePage === pill.id;
                     return (
@@ -187,7 +292,9 @@ export const App: React.FC = () => {
               </div>
             </div>
 
-            {activePage === 'about' && <AboutAndAchievements lang={lang} />}
+            {activePage === 'about' && (
+              <AboutAndAchievements lang={lang} settings={schoolSettings} />
+            )}
             {activePage === 'programs' && (
               <ProgramsSection
                 lang={lang}
@@ -198,7 +305,11 @@ export const App: React.FC = () => {
               />
             )}
             {activePage === 'teachers' && (
-              <TeachersAndFacilities lang={lang} customGallery={customGallery} />
+              <TeachersAndFacilities
+                lang={lang}
+                customGallery={customGallery}
+                customTeachers={customTeachers}
+              />
             )}
             {activePage === 'tuition' && (
               <TuitionAndContact
@@ -207,10 +318,15 @@ export const App: React.FC = () => {
                 selectedGrade={selectedGrade}
                 onSelectGrade={setSelectedGrade}
                 onApplicationSubmitted={() => {}}
+                settings={schoolSettings}
               />
             )}
             {activePage === 'news' && (
-              <NewsAndFaq lang={lang} customNews={customNews} />
+              <NewsAndFaq
+                lang={lang}
+                customNews={customNews}
+                customFaqs={customFaqs}
+              />
             )}
             {activePage === 'contact' && (
               <TuitionAndContact
@@ -219,6 +335,7 @@ export const App: React.FC = () => {
                 selectedGrade={selectedGrade}
                 onSelectGrade={setSelectedGrade}
                 onApplicationSubmitted={() => {}}
+                settings={schoolSettings}
               />
             )}
           </>
@@ -253,7 +370,7 @@ export const App: React.FC = () => {
       {/* Mobil ekranlar uchun pastki tezkor tugmalar paneli */}
       <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#070D1F]/95 backdrop-blur-md border-t border-white/15 px-3 py-2.5 flex items-center gap-2.5 shadow-2xl">
         <a
-          href="tel:+998901234567"
+          href={phoneHref}
           className="flex-1 py-3 rounded-xl bg-emerald-600 active:bg-emerald-700 text-white text-xs font-extrabold uppercase tracking-wide flex items-center justify-center gap-1.5"
         >
           <PhoneCall className="w-4 h-4" />

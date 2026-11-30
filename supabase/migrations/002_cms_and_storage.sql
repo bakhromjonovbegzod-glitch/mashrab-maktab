@@ -84,8 +84,12 @@ CREATE TRIGGER trg_teachers_updated_at
 
 ALTER TABLE public.teachers ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public can view published teachers"
-  ON public.teachers FOR SELECT TO anon, authenticated
+CREATE POLICY "Anon can view published teachers"
+  ON public.teachers FOR SELECT TO anon
+  USING (published = TRUE);
+
+CREATE POLICY "Authenticated can view teachers"
+  ON public.teachers FOR SELECT TO authenticated
   USING (published = TRUE OR public.is_admin());
 
 CREATE POLICY "Admins can insert teachers"
@@ -127,8 +131,12 @@ CREATE TRIGGER trg_faqs_updated_at
 
 ALTER TABLE public.faqs ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public can view published faqs"
-  ON public.faqs FOR SELECT TO anon, authenticated
+CREATE POLICY "Anon can view published faqs"
+  ON public.faqs FOR SELECT TO anon
+  USING (published = TRUE);
+
+CREATE POLICY "Authenticated can view faqs"
+  ON public.faqs FOR SELECT TO authenticated
   USING (published = TRUE OR public.is_admin());
 
 CREATE POLICY "Admins can insert faqs"

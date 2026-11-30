@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { getLocalizedData } from '../data/localizedData';
 import { type Lang, TRANSLATIONS } from '../data/translations';
 import { submitApplication, type ApplicationRecord } from '../services/schoolService';
+import { type SchoolSettingsRecord } from '../services/cmsService';
 import { Check, Award, Phone, MapPin, Clock, Send, CheckCircle2, MessageCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -11,6 +12,7 @@ interface TuitionAndContactProps {
   onApplicationSubmitted: (app: ApplicationRecord) => void;
   lang: Lang;
   mode?: 'full' | 'tuition-only' | 'contact-only';
+  settings?: SchoolSettingsRecord;
 }
 
 export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
@@ -19,6 +21,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
   onApplicationSubmitted,
   lang,
   mode = 'full',
+  settings,
 }) => {
   const [form, setForm] = useState({
     parentName: '',
@@ -93,7 +96,11 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
             <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
               {tT.badge}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white">{tT.title}</h2>
+            {mode === 'tuition-only' ? (
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-white">{tT.title}</h1>
+            ) : (
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-white">{tT.title}</h2>
+            )}
             <p className="mt-3 theme-muted text-sm sm:text-base">{tT.subtitle}</p>
           </div>
 
@@ -181,18 +188,22 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
               <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
                 {tC.badge}
               </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white">{tC.title}</h2>
+              {mode === 'contact-only' ? (
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-white">{tC.title}</h1>
+              ) : (
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-white">{tC.title}</h2>
+              )}
               <p className="text-sm sm:text-base theme-muted leading-relaxed">{tC.subtitle}</p>
 
               <div className="space-y-3 pt-1">
                 <a
-                  href="tel:+998901234567"
+                  href={`tel:${(settings?.phone || '+998901234567').replace(/\s+/g, '')}`}
                   className="flex items-center gap-3.5 p-4 rounded-2xl theme-card-surface border hover:border-amber-400/50 transition-colors"
                 >
                   <Phone className="w-5 h-5 text-amber-400 shrink-0" />
                   <div>
                     <div className="text-xs theme-muted font-semibold">{tC.callLabel}</div>
-                    <div className="text-base font-extrabold text-white">+998 90 123 45 67</div>
+                    <div className="text-base font-extrabold text-white">{settings?.phone || '+998 90 123 45 67'}</div>
                   </div>
                 </a>
 
@@ -208,14 +219,20 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                   <MapPin className="w-5 h-5 text-amber-400 shrink-0" />
                   <div>
                     <div className="text-xs theme-muted font-semibold">{tC.addressLabel}</div>
-                    <div className="text-sm font-bold text-white">{tC.addressVal}</div>
+                    <div className="text-sm font-bold text-white">
+                      {(lang === 'ru'
+                        ? settings?.address_ru
+                        : lang === 'en'
+                        ? settings?.address_en
+                        : settings?.address_uz) || tC.addressVal}
+                    </div>
                   </div>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-3">
                 <a
-                  href="https://t.me"
+                  href={settings?.telegram_url || 'https://t.me'}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#229ED9] hover:bg-[#1c89be] text-white text-xs font-bold uppercase tracking-wider transition-colors"
@@ -224,7 +241,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                   <span>{tC.tgBtn}</span>
                 </a>
                 <a
-                  href="tel:+998901234567"
+                  href={`tel:${(settings?.phone || '+998901234567').replace(/\s+/g, '')}`}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider transition-colors"
                 >
                   <Phone className="w-4 h-4" />
@@ -284,6 +301,8 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                         <input
                           type="text"
                           required
+                          minLength={2}
+                          maxLength={120}
                           value={form.parentName}
                           onChange={(e) => setForm({ ...form, parentName: e.target.value })}
                           placeholder={tC.namePlaceholder}
@@ -295,6 +314,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                         <label className="block text-xs font-bold text-slate-200 mb-1.5">{tC.studentNameLabel}</label>
                         <input
                           type="text"
+                          maxLength={120}
                           value={form.studentName}
                           onChange={(e) => setForm({ ...form, studentName: e.target.value })}
                           placeholder={tC.studentNamePlaceholder}
@@ -309,6 +329,8 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                         <input
                           type="tel"
                           required
+                          minLength={7}
+                          maxLength={30}
                           value={form.phone}
                           onChange={(e) => setForm({ ...form, phone: e.target.value })}
                           placeholder="+998 90 123 45 67"
@@ -334,6 +356,7 @@ export const TuitionAndContact: React.FC<TuitionAndContactProps> = ({
                       <label className="block text-xs font-bold text-slate-200 mb-1.5">{tC.noteLabel}</label>
                       <textarea
                         rows={3}
+                        maxLength={1000}
                         value={form.note}
                         onChange={(e) => setForm({ ...form, note: e.target.value })}
                         placeholder={tC.notePlaceholder}

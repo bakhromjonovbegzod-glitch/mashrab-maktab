@@ -147,10 +147,16 @@ CREATE TRIGGER trg_news_updated_at
 ALTER TABLE public.news ENABLE ROW LEVEL SECURITY;
 
 -- Ommaviy foydalanuvchilar faqat nashr qilingan yangiliklarni ko'ra oladi
-CREATE POLICY "Public can view published news"
+CREATE POLICY "Anon can view published news"
   ON public.news
   FOR SELECT
-  TO anon, authenticated
+  TO anon
+  USING (published = TRUE);
+
+CREATE POLICY "Authenticated can view news"
+  ON public.news
+  FOR SELECT
+  TO authenticated
   USING (published = TRUE OR public.is_admin());
 
 -- Yangiliklarni boshqarish faqat admin uchun
@@ -202,10 +208,16 @@ CREATE TRIGGER trg_gallery_updated_at
 
 ALTER TABLE public.gallery ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public can view published gallery"
+CREATE POLICY "Anon can view published gallery"
   ON public.gallery
   FOR SELECT
-  TO anon, authenticated
+  TO anon
+  USING (published = TRUE);
+
+CREATE POLICY "Authenticated can view gallery"
+  ON public.gallery
+  FOR SELECT
+  TO authenticated
   USING (published = TRUE OR public.is_admin());
 
 CREATE POLICY "Admins can insert gallery"

@@ -1,19 +1,30 @@
 import React, { useState } from 'react';
 import { type NewsRecord } from '../services/schoolService';
+import { type FaqRecord } from '../services/cmsService';
 import { getLocalizedData } from '../data/localizedData';
 import { type Lang, TRANSLATIONS } from '../data/translations';
 import { Calendar, ChevronDown, HelpCircle, Newspaper } from 'lucide-react';
 
 interface NewsAndFaqProps {
   customNews: NewsRecord[];
+  customFaqs?: FaqRecord[];
   lang: Lang;
 }
 
-export const NewsAndFaq: React.FC<NewsAndFaqProps> = ({ customNews, lang }) => {
+export const NewsAndFaq: React.FC<NewsAndFaqProps> = ({ customNews, customFaqs = [], lang }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const tNews = TRANSLATIONS[lang].news;
   const tFaq = TRANSLATIONS[lang].faq;
   const localized = getLocalizedData(lang);
+
+  const mappedFaqs = customFaqs
+    .filter((f) => f.published)
+    .map((f) => ({
+      q: lang === 'ru' ? f.question_ru || f.question_uz : lang === 'en' ? f.question_en || f.question_uz : f.question_uz,
+      a: lang === 'ru' ? f.answer_ru || f.answer_uz : lang === 'en' ? f.answer_en || f.answer_uz : f.answer_uz,
+    }));
+
+  const allFaqs = [...mappedFaqs, ...localized.faq];
 
   const mappedCustom = customNews
     .filter((n) => n.published)
@@ -42,7 +53,7 @@ export const NewsAndFaq: React.FC<NewsAndFaqProps> = ({ customNews, lang }) => {
               <Newspaper className="w-3.5 h-3.5" />
               {tNews.badge}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white">{tNews.title}</h2>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-white">{tNews.title}</h1>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -83,12 +94,13 @@ export const NewsAndFaq: React.FC<NewsAndFaqProps> = ({ customNews, lang }) => {
           </div>
 
           <div className="space-y-3">
-            {localized.faq.map((item, idx) => {
+            {allFaqs.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
                 <div key={idx} className="rounded-2xl border theme-card-surface overflow-hidden">
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-extrabold text-sm sm:text-base text-white"
                   >

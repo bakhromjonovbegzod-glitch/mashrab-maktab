@@ -1,20 +1,47 @@
 import React from 'react';
 import { getLocalizedData } from '../data/localizedData';
 import { type GalleryRecord } from '../services/schoolService';
+import { type TeacherRecord } from '../services/cmsService';
 import { type Lang, TRANSLATIONS } from '../data/translations';
 import { Award, Quote } from 'lucide-react';
 
 interface TeachersAndFacilitiesProps {
   lang: Lang;
   customGallery?: GalleryRecord[];
+  customTeachers?: TeacherRecord[];
 }
 
 export const TeachersAndFacilities: React.FC<TeachersAndFacilitiesProps> = ({
   lang,
   customGallery = [],
+  customTeachers = [],
 }) => {
   const t = TRANSLATIONS[lang].teachers;
   const data = getLocalizedData(lang);
+
+  const mappedTeachers = customTeachers
+    .filter((item) => item.published)
+    .map((item) => ({
+      name: item.name,
+      role: lang === 'ru' ? item.role_ru || item.role_uz : lang === 'en' ? item.role_en || item.role_uz : item.role_uz,
+      experience:
+        lang === 'ru'
+          ? item.experience_ru || item.experience_uz
+          : lang === 'en'
+          ? item.experience_en || item.experience_uz
+          : item.experience_uz,
+      achievement:
+        lang === 'ru'
+          ? item.achievement_ru || item.achievement_uz
+          : lang === 'en'
+          ? item.achievement_en || item.achievement_uz
+          : item.achievement_uz,
+      image:
+        item.image_url ||
+        'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80',
+    }));
+
+  const allTeachers = [...mappedTeachers, ...data.teachers];
 
   const mappedGallery = customGallery
     .filter((g) => g.published)
@@ -40,12 +67,12 @@ export const TeachersAndFacilities: React.FC<TeachersAndFacilitiesProps> = ({
             <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
               {t.badge}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white">{t.title}</h2>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-white">{t.title}</h1>
             <p className="mt-3 theme-muted text-sm sm:text-base">{t.subtitle}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {data.teachers.map((teacher, idx) => (
+            {allTeachers.map((teacher, idx) => (
               <div key={idx} className="school-card rounded-2xl overflow-hidden flex flex-col">
                 <div className="h-64 overflow-hidden bg-slate-900">
                   <img src={teacher.image} alt={teacher.name} loading="lazy" className="w-full h-full object-cover" />

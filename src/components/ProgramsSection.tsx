@@ -21,7 +21,7 @@ export const ProgramsSection: React.FC<ProgramsSectionProps> = ({ onSelectGrade,
           <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
             {t.badge}
           </span>
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-white">{t.title}</h2>
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-white">{t.title}</h1>
           <p className="mt-3 theme-muted text-sm sm:text-base">{t.subtitle}</p>
         </div>
 

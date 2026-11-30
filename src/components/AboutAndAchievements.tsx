@@ -1,16 +1,26 @@
 import React from 'react';
 import { getLocalizedData } from '../data/localizedData';
 import { type Lang, TRANSLATIONS } from '../data/translations';
+import { type SchoolSettingsRecord } from '../services/cmsService';
 import { CheckCircle2, Trophy, Sparkles } from 'lucide-react';
 
 interface AboutAndAchievementsProps {
   lang: Lang;
+  settings?: SchoolSettingsRecord;
 }
 
-export const AboutAndAchievements: React.FC<AboutAndAchievementsProps> = ({ lang }) => {
+export const AboutAndAchievements: React.FC<AboutAndAchievementsProps> = ({ lang, settings }) => {
   const tAbout = TRANSLATIONS[lang].about;
   const tAch = TRANSLATIONS[lang].achievements;
   const data = getLocalizedData(lang);
+  const customDesc = settings
+    ? lang === 'ru'
+      ? settings.about_history_ru
+      : lang === 'en'
+      ? settings.about_history_en
+      : settings.about_history_uz
+    : '';
+  const aboutDesc = customDesc?.trim() ? customDesc : tAbout.desc;
 
   return (
     <>
@@ -22,8 +32,8 @@ export const AboutAndAchievements: React.FC<AboutAndAchievementsProps> = ({ lang
               <Sparkles className="w-3.5 h-3.5" />
               {tAbout.badge}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white">{tAbout.title}</h2>
-            <p className="mt-3 theme-muted text-sm sm:text-base leading-relaxed">{tAbout.desc}</p>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-white">{tAbout.title}</h1>
+            <p className="mt-3 theme-muted text-sm sm:text-base leading-relaxed">{aboutDesc}</p>
           </div>
 
           <h3 className="text-lg font-extrabold text-white mb-6">{tAbout.whyTitle}</h3>

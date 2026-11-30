@@ -101,7 +101,16 @@ export const AdminRouter: React.FC<AdminRouterProps> = ({ pathname, onNavigateUr
     let mounted = true;
     const verify = async () => {
       if (!isSupabaseConfigured) {
-        // Demo rejim (Supabase hali ulanmagan bo'lsa ham /admin/login orqali kirish)
+        if (import.meta.env.PROD) {
+          setAccessDeniedReason('Supabase sozlanmagan: production muhitida admin kirish bloklangan.');
+          setIsAdmin(false);
+          setCheckingAuth(false);
+          if (pathname !== '/admin/login') {
+            onNavigateUrl('/admin/login');
+          }
+          return;
+        }
+        // Demo rejim (faqat lokal dev uchun)
         if (pathname === '/admin/login') {
           setCheckingAuth(false);
           return;
