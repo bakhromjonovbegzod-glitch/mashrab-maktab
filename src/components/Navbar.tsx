@@ -80,21 +80,21 @@ export const Navbar: React.FC<NavbarProps> = ({
         <button
           type="button"
           onClick={() => handleNav('hero')}
-          className="flex items-center gap-2.5 text-left shrink-0"
+          className="flex items-center gap-2 sm:gap-2.5 text-left shrink-0 min-w-0"
         >
-          <SchoolLogo className="w-9 h-9 sm:w-10 sm:h-10 shadow-md rounded-xl" />
-          <div className="leading-tight">
-            <span className="block text-xs sm:text-base font-extrabold tracking-tight text-white">
+          <SchoolLogo className="w-8 h-8 sm:w-10 sm:h-10 shadow-md rounded-xl shrink-0" />
+          <div className="leading-tight min-w-0">
+            <span className="block text-[11px] sm:text-sm xl:text-base font-extrabold tracking-tight text-white truncate max-w-[150px] sm:max-w-none">
               {t.brandName}
             </span>
-            <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+            <span className="block text-[9px] sm:text-[11px] font-semibold uppercase tracking-wider text-amber-400 truncate">
               {t.brandSub}
             </span>
           </div>
         </button>
 
         {/* Desktop menyu */}
-        <nav className="hidden lg:flex items-center gap-1">
+        <nav className="hidden xl:flex items-center gap-0.5 min-w-0">
           {links.map((item) => {
             const active = activeSection === item.id;
             return (
@@ -102,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => handleNav(item.id)}
-                className={`px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                className={`px-2.5 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wide whitespace-nowrap transition-colors ${
                   active
                     ? 'bg-white/15 text-white'
                     : 'text-slate-200 hover:text-white hover:bg-white/10'
@@ -179,7 +179,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <a
             href="tel:+998901234567"
-            className="hidden xl:flex items-center gap-1.5 text-xs font-bold whitespace-nowrap text-slate-200 hover:text-white"
+            className="hidden 2xl:flex items-center gap-1.5 text-xs font-bold whitespace-nowrap text-slate-200 hover:text-white"
           >
             <PhoneCall className="w-3.5 h-3.5 text-amber-400" />
             <span>{t.ctaPhone}</span>
@@ -197,7 +197,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-2 rounded-xl border border-white/20 text-white bg-white/10"
+            className="xl:hidden p-2 rounded-xl border border-white/20 text-white bg-white/10"
             aria-label={t.menuAriaLabel}
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -207,7 +207,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobil ochiluvchi menyu */}
       {mobileOpen && (
-        <div className="lg:hidden bg-[#0B132B] border-b border-white/10 px-4 py-4 shadow-lg text-white">
+        <div className="xl:hidden bg-[#0B132B] border-b border-white/10 px-4 py-4 shadow-lg text-white">
           <div className="flex items-center justify-between pb-3 mb-2 border-b border-white/10">
             <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
               <Globe className="w-3.5 h-3.5" /> {t.mobileLangLabel}
